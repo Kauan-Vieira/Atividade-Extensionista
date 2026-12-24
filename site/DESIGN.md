@@ -2,13 +2,19 @@
 
 **Direção:** um atlas da cidade. O mapa é o protagonista, a página diz logo o que ele mostra e o resto fica quieto.
 
-**Situação:** protótipo das fases 0 e 1, aguardando aprovação.
+**Situação:** identidade aprovada em 24/12/2026. Fases 0, 1 e 2 prontas (busca, zoom e link por bairro).
 
 ## Mapa
 Três camadas, todas servidas pelo próprio site:
 1. **Chão:** cada bairro na cor do status.
-2. **Copa:** as árvores reais, vistas do satélite (ESA WorldCover 2021, 10 m), em `copa.webp`.
+2. **Copa:** as árvores reais, vistas do satélite (ESA WorldCover 2021, 10 m), em `copa.webp`. Ao aproximar, entra `copa-detalhe.webp`, com um pixel para cada 10 m.
 3. **Divisas:** contornos dos bairros, que recebem o clique.
+
+### Comportamento
+- **Busca, lista de destaques e link:** o mapa voa até o bairro. **Clique no mapa:** só destaca, sem mudar o zoom, porque a pessoa já está vendo o bairro.
+- **Zoom:** botões, dois dedos ou Ctrl + rolagem. A rolagem comum sempre rola a página.
+- **Link:** cada bairro tem o seu, como `#agua-verde`, e o botão voltar do navegador funciona.
+- **Fechar** (X ou Esc) volta para a cidade inteira.
 
 ## Cores
 | Nome | Valor | Uso |
@@ -37,4 +43,4 @@ Terra, ipê e mata foram conferidas em simulação de daltonismo. Ipê e mata t�
 - WorldCover (árvores) e MapBiomas (vegetação) medem coisas diferentes: os percentuais das duas fontes nunca ficam lado a lado.
 
 ## Celular (até 860 px)
-O mapa vem logo abaixo do seletor, e a ficha do bairro abre numa gaveta inferior.
+O mapa vem logo abaixo da busca, e a ficha do bairro abre numa gaveta inferior.

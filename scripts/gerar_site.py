@@ -2,7 +2,7 @@
 
 Uso:
     python scripts/gerar_site.py          # site/dados.json: contornos, cobertura e histórico
-    python scripts/gerar_site.py --copa   # também refaz site/copa.webp, a copa das árvores vista
+    python scripts/gerar_site.py --copa   # também refaz as imagens da copa das árvores vista
                                           # do satélite (precisa das bibliotecas de requirements-coleta.txt)
 """
 import argparse
@@ -23,6 +23,7 @@ from scripts.coletar_cobertura import (  # noqa: E402
 
 ARQ_DADOS = RAIZ / "site" / "dados.json"
 ARQ_COPA = RAIZ / "site" / "copa.webp"
+ARQ_COPA_DETALHE = RAIZ / "site" / "copa-detalhe.webp"  # carregada só quando alguém aproxima o mapa
 
 META = 30        # regra 3-30-300: pelo menos 30% de copa por bairro
 LARGURA = 1000   # largura do desenho do mapa; a altura sai da proporção da cidade
@@ -126,12 +127,14 @@ def gerar_copa():
         cidade = rasterize([f["geometry"] for f in feats], out_shape=mapa.shape,
                            transform=r.window_transform(janela), fill=0, default_value=1, dtype="uint8")
     arvores = (np.isin(mapa, WORLDCOVER_ARVORES) & (cidade == 1)).astype("uint8") * 255
-    altura = round(LARGURA_COPA * projecao(feats)[1] / LARGURA)
-    alfa = Image.fromarray(arvores).resize((LARGURA_COPA, altura), Image.Resampling.BOX)
-    imagem = Image.new("RGBA", alfa.size, (0, 0, 0, 0))
-    imagem.putalpha(alfa)
-    imagem.save(ARQ_COPA, "WEBP", quality=60, alpha_quality=60, method=6)
-    print(f"{ARQ_COPA.name}: {alfa.size[0]}x{alfa.size[1]}, {ARQ_COPA.stat().st_size // 1024} KB")
+    proporcao = projecao(feats)[1] / LARGURA
+    # A versão de detalhe tem a largura original: um pixel para cada 10 m
+    for arquivo, largura in ((ARQ_COPA, LARGURA_COPA), (ARQ_COPA_DETALHE, arvores.shape[1])):
+        alfa = Image.fromarray(arvores).resize((largura, round(largura * proporcao)), Image.Resampling.BOX)
+        imagem = Image.new("RGBA", alfa.size, (0, 0, 0, 0))
+        imagem.putalpha(alfa)
+        imagem.save(arquivo, "WEBP", quality=60, alpha_quality=60, method=6)
+        print(f"{arquivo.name}: {alfa.size[0]}x{alfa.size[1]}, {arquivo.stat().st_size // 1024} KB")
 
 
 def main():

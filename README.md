@@ -103,8 +103,10 @@ Os testes também rodam automaticamente no GitHub Actions a cada push e pull req
 │       ├── fontes.json                # Fonte e data de cada cálculo
 │       └── bairros_curitiba.geojson   # Contorno dos bairros (IPPUC)
 ├── site/                      # Site novo, em construção (HTML, CSS e JS)
-│   ├── index.html, estilo.css, mapa.js
-│   ├── dados.json, copa.webp  # Gerados por scripts/gerar_site.py
+│   ├── index.html, estilo.css
+│   ├── app.js                 # Página do mapa: ficha, links e compartilhamento
+│   ├── busca.js, zoom.js      # Campo de busca e zoom do mapa
+│   ├── dados.json, copa*.webp # Gerados por scripts/gerar_site.py
 │   └── DESIGN.md              # Identidade visual e decisões de design
 ├── scripts/coletar_cobertura.py  # Coleta dos dados de satélite
 ├── scripts/gerar_site.py      # Prepara os dados do site

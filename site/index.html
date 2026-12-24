@@ -16,7 +16,11 @@
   <symbol id="i-araucaria" viewBox="0 0 24 24"><path d="M12 22V5M3 5.5c1.2 4 4.6 6 9 6s7.8-2 9-6M5.5 11.5c1 3 3.3 4.5 6.5 4.5s5.5-1.5 6.5-4.5M8.5 3.5c.6 1.7 1.8 2.5 3.5 2.5s2.9-.8 3.5-2.5"/></symbol>
   <symbol id="i-muda" viewBox="0 0 24 24"><path d="M12 21v-9M12 14c0-4-2.5-6.5-7.5-6.5C4.5 12 7 14 12 14ZM12 11c0-4.5 2.5-7.5 7.5-7.5 0 5-2.5 7.5-7.5 7.5ZM7 21h10"/></symbol>
   <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-  <symbol id="i-seta" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-cidade" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-elo" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
 </svg>
 
 <header>
@@ -34,11 +38,14 @@
     <h1>48 dos 75 bairros de Curitiba têm menos árvores do que o recomendado</h1>
     <p class="abre">A recomendação internacional é que a copa das árvores cubra pelo menos 30% de cada bairro. Veja como está o seu.</p>
 
-    <label for="bairro">Bairro</label>
-    <div class="seletor">
-      <select id="bairro"><option value="">Escolha na lista ou toque no mapa</option></select>
-      <svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg>
+    <label for="busca">Bairro</label>
+    <div class="busca">
+      <svg class="icone" aria-hidden="true"><use href="#i-lupa"/></svg>
+      <input id="busca" type="text" role="combobox" placeholder="Digite o nome ou toque no mapa" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" aria-autocomplete="list" aria-expanded="false" aria-controls="opcoes" aria-describedby="busca-aviso" disabled>
+      <button id="limpar" type="button" aria-label="Limpar bairro" hidden><svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+      <ul id="opcoes" role="listbox" aria-label="Bairros" hidden></ul>
     </div>
+    <p id="busca-aviso" class="aviso" role="status"></p>
 
     <div id="ficha" aria-live="polite" hidden></div>
   </section>
@@ -47,6 +54,11 @@
     <ul id="legenda" class="legenda"></ul>
     <div id="palco" class="palco">
       <p class="espera">Carregando o mapa…</p>
+    </div>
+    <div id="controles" class="controles" role="group" aria-label="Zoom do mapa" hidden>
+      <button type="button" id="aproximar" aria-label="Aproximar"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg></button>
+      <button type="button" id="afastar" aria-label="Afastar"><svg class="icone" aria-hidden="true"><use href="#i-menos"/></svg></button>
+      <button type="button" id="inteiro" aria-label="Ver a cidade inteira"><svg class="icone" aria-hidden="true"><use href="#i-cidade"/></svg></button>
     </div>
   </section>
 
@@ -61,6 +73,6 @@
   <p>Atividade extensionista desenvolvida por Kauan. <a href="https://github.com/Kauan-Vieira/Atividade-Extensionista">Código no GitHub</a>.</p>
 </footer>
 
-<script type="module" src="mapa.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

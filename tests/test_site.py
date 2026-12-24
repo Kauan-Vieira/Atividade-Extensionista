@@ -1,7 +1,7 @@
 import json
 import re
 
-from scripts.gerar_site import ARQ_COPA, ARQ_DADOS, nome_legivel, texto_dados
+from scripts.gerar_site import ARQ_COPA, ARQ_COPA_DETALHE, ARQ_DADOS, nome_legivel, texto_dados
 from src.dados import carregar_bairros
 
 SITE = ARQ_DADOS.parent
@@ -35,7 +35,7 @@ def test_nome_legivel():
 
 def test_site_nao_depende_de_servidor_externo_para_o_mapa():
     # O mapa não pode sumir porque um serviço de terceiros caiu
-    assert ARQ_COPA.exists()
-    codigo = (SITE / "mapa.js").read_text(encoding="utf-8") + (SITE / "estilo.css").read_text(encoding="utf-8")
+    assert ARQ_COPA.exists() and ARQ_COPA_DETALHE.exists()
+    codigo = "".join(a.read_text(encoding="utf-8") for a in [*SITE.glob("*.js"), *SITE.glob("*.css")])
     assert not re.search(r"(fetch|import|url)\(\s*[\"']?https?:", codigo)
     assert not re.search(r"<(script|link|img)[^>]+(src|href)=\"https?:", (SITE / "index.html").read_text(encoding="utf-8"))
