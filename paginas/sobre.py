@@ -14,7 +14,7 @@ st.write(
 
 st.subheader("Como usar")
 st.markdown(
-    "1. Na página **Mapa**, clique em um bairro ou escolha um no menu lateral.\n"
+    "1. Na página **Mapa**, clique em um bairro ou escolha um na lista acima dele.\n"
     "2. Veja a cobertura de árvores, o status e a evolução da vegetação do bairro abaixo do mapa.\n"
     "3. Na página **Sugerir plantio**, envie o endereço de um local que precisa de árvores."
 )

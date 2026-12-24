@@ -32,8 +32,10 @@ def enviar_sugestao():
     st.session_state["form_motivo"] = ""
 
 
-# Já vem marcado o bairro escolhido na página do mapa, se houver
-if "form_bairro" not in st.session_state and st.session_state.get("bairro") in bairros:
+# Já vem marcado o bairro que a pessoa escolheu no mapa. O bairro de exemplo,
+# que aparece antes de qualquer escolha, não conta.
+if ("form_bairro" not in st.session_state and st.session_state.get("bairro_escolhido")
+        and st.session_state.get("bairro") in bairros):
     st.session_state["form_bairro"] = st.session_state["bairro"]
 
 st.title("🌱 Ajude a Comunidade: Sugira um Plantio")
