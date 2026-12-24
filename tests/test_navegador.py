@@ -53,6 +53,8 @@ def abrir(navegador, endereco):
         contextos.append(contexto)
         pagina = contexto.new_page()
         pagina.on("pageerror", lambda erro: erros.append(str(erro)))
+        # Nenhum teste pode escrever na planilha de verdade
+        pagina.route("https://script.google.com/**", lambda r: r.abort())
         if responder:
             codigo = re.sub(r'ENVIO = ".*?"', f'ENVIO = "{SCRIPT}"', (SITE / "envio.js").read_text(encoding="utf-8"))
             pagina.route("**/envio.js", lambda r: r.fulfill(content_type="text/javascript", body=codigo))
@@ -177,6 +179,13 @@ def test_rascunho_sobrevive_a_recarregar(abrir):
     p.fill("#endereco", "Praça do Japão")
     p.reload()
     expect(p.locator("#endereco")).to_have_value("Praça do Japão")
+
+
+def test_site_esta_ligado_a_planilha(abrir):
+    p = abrir("#sugerir")
+    expect(p.locator("#desligado")).to_be_hidden()
+    endereco = re.search(r'ENVIO = "(.*?)"', (SITE / "envio.js").read_text(encoding="utf-8")).group(1)
+    assert re.fullmatch(r"https://script\.google\.com/macros/s/[\w-]+/exec", endereco)
 
 
 # --- Para todo mundo ---
