@@ -20,11 +20,17 @@ if "bairro" in st.session_state:
     st.session_state["bairro"] = st.session_state["bairro"]
 
 # --- 3. NAVEGAÇÃO ENTRE PÁGINAS ---
-pagina = st.navigation([
+paginas = [
     st.Page("paginas/mapa.py", title="Mapa", icon="🗺️", default=True),
     st.Page("paginas/sugestoes.py", title="Sugerir plantio", icon="🌱"),
     st.Page("paginas/sobre.py", title="Sobre o projeto", icon="ℹ️"),
-], position="top")
+]
+pagina = st.navigation(paginas, position="top")
 
-st.sidebar.title("🍃 Curitiba Verde")
+# No celular o Streamlit esconde o menu do topo atrás do ícone », então os
+# links também aparecem na página (o style.css mostra só em telas estreitas)
+with st.container(key="nav-celular", horizontal=True):
+    for p in paginas:
+        st.page_link(p)
+
 pagina.run()

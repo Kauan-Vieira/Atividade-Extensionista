@@ -2,8 +2,13 @@
    que tem versões clara e escura. Aqui ficam só ajustes de forma, com
    cores que funcionam nos dois temas. */
 
-/* Cabeçalho transparente */
-[data-testid="stHeader"] { background-color: transparent; }
+/* Links das páginas no celular, onde o menu do topo fica escondido */
+@media (min-width: 768px) {
+    .st-key-nav-celular { display: none; }
+}
+
+/* Legendas: o cinza padrão fica com contraste abaixo de 4,5:1 */
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: inherit; opacity: 1; }
 
 /* Cards de Métrica: a borda usa a cor do status (--cor-status) */
 .metric-card {

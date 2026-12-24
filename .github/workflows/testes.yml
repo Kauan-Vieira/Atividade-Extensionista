@@ -15,4 +15,6 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements-dev.txt
+      - run: playwright install --with-deps chromium
       - run: pytest -v
+      - run: node --test tests/planilha.test.mjs

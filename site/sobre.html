@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobre | Curitiba Verde</title>
+<meta name="description" content="O que é o Curitiba Verde, de onde vêm os dados sobre as árvores de cada bairro e o que eles não mostram.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Curitiba Verde">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Sobre o Curitiba Verde">
+<meta property="og:description" content="O que é o projeto, de onde vêm os dados sobre as árvores de cada bairro e o que eles não mostram.">
+<meta name="theme-color" content="#17422f">
+<link rel="icon" href="marca.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-araucaria" viewBox="0 0 24 24"><path d="M12 22V5M3 5.5c1.2 4 4.6 6 9 6s7.8-2 9-6M5.5 11.5c1 3 3.3 4.5 6.5 4.5s5.5-1.5 6.5-4.5M8.5 3.5c.6 1.7 1.8 2.5 3.5 2.5s2.9-.8 3.5-2.5"/></symbol>
+</svg>
+
+<header>
+  <a class="marca" href="./"><svg class="icone" aria-hidden="true"><use href="#i-araucaria"/></svg>Curitiba Verde</a>
+  <nav aria-label="Páginas">
+    <a href="./">Mapa</a>
+    <a href="./#sugerir">Sugerir plantio</a>
+    <a href="sobre.html" aria-current="page">Sobre</a>
+  </nav>
+</header>
+
+<main class="sobre">
+  <h1>O Curitiba Verde mostra onde faltam árvores na cidade</h1>
+
+  <section>
+    <h2>O projeto</h2>
+    <div>
+      <p>É uma atividade extensionista desenvolvida por Kauan. O objetivo é facilitar o acesso à informação sobre as árvores de cada bairro e ouvir de quem mora em Curitiba onde plantar mais.</p>
+      <p>As <a href="./#sugerir">sugestões de plantio</a> entram na lista do projeto. O site não é da prefeitura e não faz o plantio: para plantar em rua ou área pública, o pedido é feito pela Central 156.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>O que as cores querem dizer</h2>
+    <div>
+      <p>A meta vem da regra 3-30-300, uma diretriz internacional que recomenda pelo menos 30% de copa de árvores em cada bairro.</p>
+      <ul class="cores">
+        <li style="--cor:var(--critico)"><i></i><b>Crítico</b>: menos de 15% de árvores</li>
+        <li style="--cor:var(--alerta)"><i></i><b>Alerta</b>: de 15% a 30%</li>
+        <li style="--cor:var(--bom)"><i></i><b>Bom</b>: 30% ou mais</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>De onde vêm os dados</h2>
+    <div>
+      <ul>
+        <li><b>Árvores (mapa, ranking e status):</b> <a href="https://esa-worldcover.org/">ESA WorldCover</a> 2021, feito com imagens dos satélites Sentinel-1 e Sentinel-2, com 10 m de resolução. Contamos a parte da área de cada bairro classificada como árvores. O total da cidade e o das regionais levam em conta o tamanho dos bairros.</li>
+        <li><b>Vegetação de 2017 a 2025:</b> <a href="https://brasil.mapbiomas.org/">MapBiomas</a>, coleção de 10 m. Inclui árvores, campos, áreas úmidas, silvicultura e pastagens.</li>
+        <li><b>Contornos dos bairros:</b> IPPUC, via <a href="https://github.com/gustavokira/geo-curitiba">geo-curitiba</a>.</li>
+        <li><b>Regra 3-30-300:</b> Konijnendijk, C. C. (2023). <cite lang="en">Evidence-based guidelines for greener, healthier, more resilient neighbourhoods: Introducing the 3–30–300 rule.</cite> Journal of Forestry Research, 34, 821–830.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>O que os dados não mostram</h2>
+    <div>
+      <ul>
+        <li>Árvores pequenas e isoladas podem não aparecer. Cada ponto da imagem cobre 10 m por 10 m e recebe o que predomina ali.</li>
+        <li>O mapa de árvores é de 2021. Plantios e cortes mais recentes não entram nele.</li>
+        <li>As duas fontes medem coisas diferentes. O MapBiomas conta o verde dentro das áreas urbanizadas como cidade, então os números dele são menores. Use-os para ver a tendência do bairro.</li>
+        <li>Em 17 bairros o MapBiomas vê só área urbanizada, e por isso não há histórico.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Atividade extensionista desenvolvida por Kauan. <a href="https://github.com/Kauan-Vieira/Atividade-Extensionista">Código no GitHub</a>.</p>
+</footer>
+
+</body>
+</html>

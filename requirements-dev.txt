@@ -1,2 +1,5 @@
 -r requirements.txt
 pytest==9.2.0
+# Testes do site no navegador. Depois de instalar, rode: playwright install chromium
+playwright==1.66.1
+axe-playwright-python==0.1.10

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curitiba Verde: quantas árvores tem o seu bairro?</title>
+<meta name="description" content="Veja quantas árvores tem o seu bairro. O Curitiba Verde mostra a cobertura de árvores dos 75 bairros de Curitiba, medida por satélite, e recebe sugestões de plantio.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Curitiba Verde">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Quantas árvores tem o seu bairro?">
+<meta property="og:description" content="Veja no mapa a cobertura de árvores dos 75 bairros de Curitiba, compare bairros e sugira onde plantar.">
+<meta name="theme-color" content="#17422f">
+<link rel="icon" href="marca.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<!-- Pede tudo de uma vez, em vez de um arquivo descobrir o outro: o mapa aparece antes em rede lenta -->
+<link rel="preload" href="dados.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="busca.js">
+<link rel="modulepreload" href="envio.js">
+<link rel="modulepreload" href="ficha.js">
+<link rel="modulepreload" href="sugestao.js">
+<link rel="modulepreload" href="vistas.js">
+<link rel="modulepreload" href="zoom.js">
+</head>
+<body>
+
+<!-- Ícones do projeto: traço de 1,75, cantos arredondados, grade de 24 -->
+<svg hidden>
+  <symbol id="i-araucaria" viewBox="0 0 24 24"><path d="M12 22V5M3 5.5c1.2 4 4.6 6 9 6s7.8-2 9-6M5.5 11.5c1 3 3.3 4.5 6.5 4.5s5.5-1.5 6.5-4.5M8.5 3.5c.6 1.7 1.8 2.5 3.5 2.5s2.9-.8 3.5-2.5"/></symbol>
+  <symbol id="i-muda" viewBox="0 0 24 24"><path d="M12 21v-9M12 14c0-4-2.5-6.5-7.5-6.5C4.5 12 7 14 12 14ZM12 11c0-4.5 2.5-7.5 7.5-7.5 0 5-2.5 7.5-7.5 7.5ZM7 21h10"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-cidade" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-comparar" viewBox="0 0 24 24"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></symbol>
+  <symbol id="i-elo" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+</svg>
+
+<header>
+  <a class="marca" href="#mapa"><svg class="icone" aria-hidden="true"><use href="#i-araucaria"/></svg>Curitiba Verde</a>
+  <nav aria-label="Páginas">
+    <a href="#mapa" aria-current="page">Mapa</a>
+    <a href="#sugerir">Sugerir plantio</a>
+    <a href="sobre.html">Sobre</a>
+  </nav>
+</header>
+
+<main>
+  <section id="painel" class="painel">
+    <h1>48 dos 75 bairros de Curitiba têm menos árvores do que o recomendado</h1>
+    <p class="abre">A recomendação internacional é de 30% de copa de árvores por bairro. A cidade inteira chega a 29,0%, mas as árvores estão mal distribuídas: de 3,0% no Fanny a 69,9% no São João.</p>
+
+    <label for="busca">Bairro</label>
+    <div class="busca">
+      <svg class="icone" aria-hidden="true"><use href="#i-lupa"/></svg>
+      <input id="busca" type="text" role="combobox" placeholder="Digite o nome ou toque no mapa" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" aria-autocomplete="list" aria-expanded="false" aria-controls="opcoes" aria-describedby="busca-aviso" disabled>
+      <button id="limpar" type="button" aria-label="Limpar bairro" hidden><svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+      <ul id="opcoes" class="opcoes" role="listbox" aria-label="Bairros" hidden></ul>
+    </div>
+    <p id="busca-aviso" class="aviso" role="status"></p>
+
+    <div id="ficha" hidden></div>
+  </section>
+
+  <!-- O id não pode ser igual ao link #sugerir: o navegador rolaria a página até aqui -->
+  <section id="plantio" class="painel sugerir" aria-label="Sugestão de plantio" hidden>
+    <a id="voltar" class="voltar" href="#mapa"><svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg><span>Voltar ao mapa</span></a>
+    <p id="desligado" class="recado">O envio por este site ainda não está ligado. Enquanto isso, use o <a href="https://curitiba-verde.streamlit.app/sugestoes">formulário do app atual</a>.</p>
+
+    <form novalidate>
+      <h1 tabindex="-1">Sugira um plantio</h1>
+      <p class="abre">Conhece uma rua ou praça que precisa de árvores? Diga onde fica.</p>
+
+      <label for="bairro-plantio">Bairro</label>
+      <div class="busca">
+        <svg class="icone" aria-hidden="true"><use href="#i-lupa"/></svg>
+        <input id="bairro-plantio" type="text" role="combobox" placeholder="Digite o nome ou toque no mapa" autocomplete="off" autocapitalize="words" spellcheck="false" aria-required="true" aria-autocomplete="list" aria-expanded="false" aria-controls="opcoes-plantio" aria-describedby="bairro-plantio-erro" disabled>
+        <button id="limpar-plantio" type="button" aria-label="Limpar bairro" hidden><svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+        <ul id="opcoes-plantio" class="opcoes" role="listbox" aria-label="Bairros" hidden></ul>
+      </div>
+      <p id="bairro-plantio-erro" class="erro" role="status"></p>
+
+      <label for="endereco">Endereço ou ponto de referência</label>
+      <input id="endereco" class="campo" type="text" maxlength="200" autocomplete="off" aria-required="true" aria-describedby="endereco-erro">
+      <p id="endereco-erro" class="erro"></p>
+
+      <label for="motivo">Por que este lugar precisa de árvores? <small>(opcional)</small></label>
+      <textarea id="motivo" class="campo" rows="3" maxlength="1000" aria-describedby="motivo-ajuda motivo-resta"></textarea>
+      <p id="motivo-ajuda" class="ajuda">Não escreva seu nome, telefone ou outros dados pessoais.</p>
+      <p id="motivo-resta" class="ajuda" role="status"></p>
+
+      <p id="falha" class="erro falha" role="alert"></p>
+      <button type="submit" class="acao"><svg class="icone" aria-hidden="true"><use href="#i-muda"/></svg><span>Enviar sugestão</span></button>
+    </form>
+
+    <div id="registrada" hidden>
+      <svg class="icone broto" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M7 21h10"/><path pathLength="1" d="M12 21v-9"/><path pathLength="1" d="M12 14c0-4-2.5-6.5-7.5-6.5C4.5 12 7 14 12 14Z"/><path pathLength="1" d="M12 11c0-4.5 2.5-7.5 7.5-7.5 0 5-2.5 7.5-7.5 7.5Z"/></svg>
+      <h1 tabindex="-1">Sugestão registrada</h1>
+      <p class="abre">Obrigado! Ela entrou na lista do projeto assim:</p>
+      <dl>
+        <div data-campo="bairro"><dt>Bairro</dt><dd></dd></div>
+        <div data-campo="endereco"><dt>Endereço</dt><dd></dd></div>
+        <div data-campo="motivo"><dt>Motivo</dt><dd></dd></div>
+      </dl>
+      <button type="button" class="acao outra">Sugerir outro lugar</button>
+    </div>
+
+    <p class="oficial">O Curitiba Verde é um projeto de extensão e não faz o plantio. Para plantar em rua ou área pública é preciso autorização da prefeitura: peça pela <a href="https://www.curitiba.pr.gov.br/noticias/plantio-de-arvores-em-ruas-de-curitiba-precisa-ter-autorizacao-do-meio-ambiente-especies-erradas-causam-problemas/76961">Central 156</a>.</p>
+  </section>
+
+  <section class="mapa" aria-label="Mapa da cobertura de árvores">
+    <a id="ir-tabela" class="so-foco" href="#lista" hidden>Ir para a tabela com os números do mapa</a>
+    <div id="vistas" class="vistas" role="group" aria-label="Forma de ver os bairros" hidden>
+      <button type="button" data-vista="mapa" aria-pressed="true">Mapa</button>
+      <button type="button" data-vista="ranking" aria-pressed="false">Ranking</button>
+      <button type="button" data-vista="regionais" aria-pressed="false">Regionais</button>
+      <button type="button" data-vista="desde" aria-pressed="false">Desde 2017</button>
+    </div>
+    <p id="achado" class="achado" aria-live="polite"></p>
+    <ul id="legenda" class="legenda"></ul>
+    <div id="palco" class="palco">
+      <p class="espera">Carregando o mapa…</p>
+      <noscript><style>.espera { display: none; }</style><p>O mapa precisa de JavaScript. Ative no navegador para ver os dados do seu bairro.</p></noscript>
+    </div>
+    <div class="trilho">
+      <div id="controles" class="controles" role="group" aria-label="Zoom do mapa" hidden>
+        <button type="button" id="aproximar" aria-label="Aproximar"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg></button>
+        <button type="button" id="afastar" aria-label="Afastar"><svg class="icone" aria-hidden="true"><use href="#i-menos"/></svg></button>
+        <button type="button" id="inteiro" aria-label="Ver a cidade inteira"><svg class="icone" aria-hidden="true"><use href="#i-cidade"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="destaques" class="destaques" hidden>
+    <h2>Onde mais faltam árvores</h2>
+    <ol></ol>
+  </section>
+</main>
+
+<section class="tabela">
+  <details id="lista">
+    <summary>Ver os 75 bairros em tabela</summary>
+    <div class="rolagem" tabindex="0" role="region" aria-label="Tabela dos bairros">
+      <table>
+        <thead><tr><th scope="col">Lugar</th><th scope="col">Bairro</th><th scope="col">Regional</th><th scope="col">Árvores</th><th scope="col">Vegetação desde 2017</th></tr></thead>
+        <tbody id="linhas"></tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<p id="anuncio" class="so-leitor" role="status"></p>
+
+<footer>
+  <p>Árvores: <a href="https://esa-worldcover.org/">ESA WorldCover</a> 2021, com 10 m de resolução. Vegetação ao longo dos anos: <a href="https://brasil.mapbiomas.org/">MapBiomas</a>. Contornos dos bairros: IPPUC, via <a href="https://github.com/gustavokira/geo-curitiba">geo-curitiba</a>. Meta de 30%: regra 3-30-300 (Konijnendijk, 2023).</p>
+  <p>Atividade extensionista desenvolvida por Kauan. <a href="https://github.com/Kauan-Vieira/Atividade-Extensionista">Código no GitHub</a>.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -5,59 +5,71 @@
 ![Testes](https://github.com/Kauan-Vieira/Atividade-Extensionista/actions/workflows/testes.yml/badge.svg)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Framework-FF4B4B)
 
+![Mapa de Curitiba com os bairros coloridos conforme a quantidade de árvores](site/capa.jpg)
+
 ## 📌 Sobre o Projeto
-O **Curitiba Verde** é uma aplicação web interativa desenvolvida como Atividade Extensionista. O objetivo principal é democratizar o acesso à informação sobre a cobertura vegetal (saúde verde) dos bairros de Curitiba e promover o engajamento da Comunidade.
+O **Curitiba Verde** mostra quantas árvores tem cada um dos 75 bairros de Curitiba e recebe sugestões de onde plantar mais. É uma Atividade Extensionista: o objetivo é facilitar o acesso à informação sobre as árvores da cidade e ouvir a comunidade.
 
-🌐 **Acesse o app publicado:** https://curitiba-verde.streamlit.app/
+🌐 **App publicado hoje (Streamlit):** https://curitiba-verde.streamlit.app/
 
-Através de um mapa interativo, os usuários podem visualizar quais regiões possuem maior déficit de árvores e utilizar um formulário integrado para sugerir locais que precisam de novos plantios.
+O projeto tem duas versões:
+- **`site/`**, a versão nova: um site estático, feito para substituir o app. Ainda não está no ar (veja [Publicando o site](#-publicando-o-site)).
+- **`app.py`**, a versão em Streamlit, que continua no ar até a troca.
 
-## ✨ Funcionalidades
-- **Mapa Interativo:** Contorno dos 75 bairros de Curitiba pintado conforme a cobertura de árvores, medida por satélite. Clique em um bairro para ver os dados dele.
-- **Evolução da Vegetação:** Gráfico com a vegetação de cada bairro desde 2017, atualizado automaticamente todo ano.
-- **Cores Acessíveis:** Três status (Crítico, Alerta e Bom) com cores distinguíveis também por pessoas com daltonismo.
-- **Painel de Métricas:** Cobertura de árvores do bairro e quanto a vegetação mudou desde 2017.
-- **Engajamento Comunitário:** Formulário para os cidadãos sugerirem novos plantios. As sugestões ficam salvas numa planilha do Google Sheets.
-- **Temas Claro e Escuro:** O visual se adapta ao tema escolhido em ⋮ > Settings > Theme.
+## ✨ O que o site faz
+- **Mapa com as árvores de verdade:** cada bairro na cor do status e, por cima, a copa das árvores vista por satélite. Tem zoom e busca por nome.
+- **Quatro formas de ver:** mapa, ranking, regionais e mudança desde 2017.
+- **Comparação:** dois bairros lado a lado. Cada bairro e cada par têm um link próprio.
+- **Sugestão de plantio:** formulário ligado a uma planilha do Google Sheets.
+- **Acessível:** funciona só pelo teclado, com leitor de tela, em alto contraste e com daltonismo. Tem temas claro e escuro.
 
 ## 🛠️ Tecnologias Utilizadas
-- **[Python](https://www.python.org/):** Linguagem base do projeto.
-- **[Streamlit](https://streamlit.io/):** Framework para a construção da interface web e deploy.
-- **[Pandas](https://pandas.pydata.org/):** Manipulação e tratamento da base de dados (CSV).
-- **[Plotly Express](https://plotly.com/python/):** Criação do mapa interativo (Choropleth Map).
+- **Site:** HTML, CSS e JavaScript, sem framework nem etapa de build.
+- **Dados:** [Python](https://www.python.org/) e [Pandas](https://pandas.pydata.org/), a partir de imagens de satélite.
+- **Sugestões:** Google Sheets e Apps Script.
+- **Testes:** pytest, [Playwright](https://playwright.dev/python/) e axe.
+- **App atual:** [Streamlit](https://streamlit.io/) e [Plotly Express](https://plotly.com/python/).
 
 ## 🚀 Como rodar o projeto localmente
 
-Siga os passos abaixo para executar a aplicação na sua máquina:
-
-1. **Clone este repositório:**
+Clone o repositório e entre na pasta:
 
 ```bash
 git clone https://github.com/Kauan-Vieira/Atividade-extensionista.git
 ```
-Acesse a pasta do projeto:
-
-```Bash
+```bash
 cd Atividade-extensionista
 ```
+
+### 🗺️ Site
+
+Não precisa instalar nada além do Python:
+
+```bash
+python -m http.server 8000 --directory site
+```
+Abra http://localhost:8000. Se os dados dos bairros mudarem, rode `python scripts/gerar_site.py` para atualizar o site.
+
+### 📊 App em Streamlit
+
 Crie e ative um ambiente virtual (Windows):
 
-```Bash
+```bash
 python -m venv .venv
+```
+```bash
 .\.venv\Scripts\activate
 ```
-Instale as dependências:
+Instale as dependências e execute:
 
-```Bash
+```bash
 pip install -r requirements.txt
 ```
-Execute a aplicação:
-
-```Bash
+```bash
 streamlit run app.py
 ```
 
-### 📝 Configurando a planilha de sugestões (Google Sheets)
+### 📝 Ligando o app em Streamlit à planilha
 
 Sem esta configuração o app funciona normalmente, mas o formulário avisa que o envio ainda não está configurado.
 
@@ -69,13 +81,56 @@ Sem esta configuração o app funciona normalmente, mas o formulário avisa que 
 
 O arquivo `secrets.toml` está no `.gitignore`: **nunca** envie as credenciais para o GitHub.
 
+### 🌱 Ligando o formulário do site à planilha
+
+O site novo não guarda senha nenhuma. Quem grava é um script do Google (Apps Script) que fica dentro da planilha. Pode ser a mesma planilha do app: as sugestões ficam juntas, na primeira aba.
+
+1. Abra a planilha e vá em **Extensões > Apps Script**.
+2. Apague o que estiver no editor, cole todo o conteúdo de `planilha/Codigo.gs` e salve.
+3. Clique em **Implantar > Nova implantação** e escolha o tipo **App da Web**.
+4. Em **Executar como**, deixe **Eu**. Em **Quem pode acessar**, escolha **Qualquer pessoa**. Clique em **Implantar**.
+5. Autorize o acesso. O Google avisa que o app não foi verificado, porque o script é seu: **Avançado > Acessar o projeto**.
+6. Copie o **URL do app da Web**, que termina em `/exec`. Ao abrir no navegador, ele responde que o script está no ar.
+7. Cole o endereço em `ENVIO`, no arquivo `site/envio.js`.
+8. Envie uma sugestão de teste pelo site e confira a linha na planilha.
+
+O endereço é público e serve só para enviar: ninguém lê a planilha por ele. Se mudar o script depois, use **Implantar > Gerenciar implantações > Editar > Nova versão**, para o endereço continuar o mesmo.
+
+### 🚢 Publicando o site
+
+O GitHub Pages hospeda de graça, e nada vai ao ar sozinho:
+
+1. Junte o código à branch `main`.
+2. No repositório, vá em **Settings > Pages** e, em **Source**, escolha **GitHub Actions**. Só precisa uma vez.
+3. Vá em **Actions > Publicar site > Run workflow**. O endereço aparece no fim da execução.
+
+Para hospedar em outro lugar, gere a pasta pronta e envie o conteúdo dela:
+
+```bash
+python scripts/preparar_publicacao.py https://endereco-do-site/ pasta-pronta
+```
+
+Para o Google encontrar o site mais rápido, cadastre o endereço no [Search Console](https://search.google.com/search-console) e envie o `sitemap.xml`.
+
 ### 🧪 Rodando os testes
 
-```Bash
+Na primeira vez, instale as bibliotecas e o navegador dos testes:
+
+```bash
 pip install -r requirements-dev.txt
+```
+```bash
+playwright install chromium
+```
+Depois:
+
+```bash
 pytest
 ```
-Os testes também rodam automaticamente no GitHub Actions a cada push e pull request.
+```bash
+node --test tests/planilha.test.mjs
+```
+O segundo testa o script da planilha e precisa do Node.js. Tudo roda sozinho no GitHub Actions a cada push na `main` e em cada pull request.
 
 ## 📁 Estrutura de Arquivos
 
@@ -93,8 +148,23 @@ Os testes também rodam automaticamente no GitHub Actions a cada push e pull req
 │       ├── historico_vegetacao.csv    # Vegetação por bairro e ano (MapBiomas)
 │       ├── fontes.json                # Fonte e data de cada cálculo
 │       └── bairros_curitiba.geojson   # Contorno dos bairros (IPPUC)
+├── site/                      # Site novo (HTML, CSS e JS)
+│   ├── index.html, sobre.html, estilo.css
+│   ├── app.js                 # Liga as partes: desenho, escolha de bairro, links
+│   ├── vistas.js              # Ranking, regionais e mudança desde 2017
+│   ├── ficha.js               # Textos da ficha e da comparação
+│   ├── sugestao.js            # Formulário de plantio: erros, envio e confirmação
+│   ├── envio.js               # Endereço do script da planilha
+│   ├── busca.js, zoom.js      # Campo de busca e zoom do mapa
+│   ├── dados.json, copa*.webp # Gerados por scripts/gerar_site.py
+│   ├── capa.jpg, icone.png    # Gerados por scripts/gerar_capa.py
+│   └── DESIGN.md              # Identidade visual e decisões de design
+├── planilha/Codigo.gs         # Script do Google que grava as sugestões do site
 ├── scripts/coletar_cobertura.py  # Coleta dos dados de satélite
-├── tests/test_app.py          # Testes automáticos (pytest + AppTest do Streamlit)
+├── scripts/gerar_site.py      # Prepara os dados do site
+├── scripts/gerar_capa.py      # Imagem de compartilhamento e ícone
+├── scripts/preparar_publicacao.py  # Monta a pasta que vai ao ar
+├── tests/                     # Testes do app, dos dados, do site e da planilha
 ├── style.css                  # Estilização visual da interface
 ├── .streamlit/config.toml     # Paletas dos temas claro e escuro
 ├── .streamlit/secrets.toml.example  # Modelo das credenciais da planilha

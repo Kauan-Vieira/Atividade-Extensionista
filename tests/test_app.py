@@ -85,7 +85,17 @@ def test_mapa_abre_sem_erros(app):
 def test_trocar_bairro_no_menu_atualiza_a_tela(app):
     app.selectbox[0].select("BATEL").run()
     assert not app.exception
-    assert any("BATEL" in m.value for m in app.sidebar.markdown)
+    assert any("BATEL" in m.value for m in app.main.markdown)
+
+
+def test_seletor_de_bairro_fica_na_pagina_e_nao_na_barra_lateral(app):
+    # No celular a barra lateral começa fechada: o que está nela fica escondido
+    assert len(app.sidebar.selectbox) == 0
+    assert app.main.selectbox(key="bairro")
+
+
+def test_celular_tem_links_para_as_tres_paginas(app):
+    assert len(app.main.get("page_link")) == 3
 
 
 # --- PÁGINA DE SUGESTÕES ---
@@ -156,6 +166,12 @@ def test_formulario_ja_vem_com_o_bairro_do_mapa(app):
     app.selectbox[0].select("XAXIM").run()
     abrir_sugestoes(app)
     assert app.selectbox(key="form_bairro").value == "XAXIM"
+
+
+def test_formulario_comeca_vazio_se_ninguem_escolheu_bairro(app):
+    # O mapa abre com um bairro de exemplo; ele não pode ir para a sugestão
+    abrir_sugestoes(app)
+    assert app.selectbox(key="form_bairro").value is None
 
 
 def test_pagina_sobre_abre_sem_erros(app):

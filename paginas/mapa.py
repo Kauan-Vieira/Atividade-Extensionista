@@ -16,7 +16,7 @@ fontes = carregar_fontes()
 ano_arborea = fontes["cobertura_arborea"]["ano"]
 
 
-# --- 1. SELEÇÃO DO BAIRRO (MENU LATERAL OU CLIQUE NO MAPA) ---
+# --- 1. SELEÇÃO DO BAIRRO (MENU OU CLIQUE NO MAPA) ---
 def bairro_clicado_no_mapa():
     pontos = st.session_state.get("mapa", {}).get("selection", {}).get("points", [])
     return pontos[0]["customdata"][0] if pontos else None
@@ -25,36 +25,32 @@ def bairro_clicado_no_mapa():
 def ao_trocar_no_menu():
     # Escolha feita no menu vale mais que um clique antigo no mapa
     st.session_state["ultimo_clique"] = bairro_clicado_no_mapa()
+    st.session_state["bairro_escolhido"] = True
 
 
 clique = bairro_clicado_no_mapa()
 if clique and clique != st.session_state.get("ultimo_clique"):
     st.session_state["bairro"] = clique
     st.session_state["ultimo_clique"] = clique
+    st.session_state["bairro_escolhido"] = True
 
-st.sidebar.markdown("---")
-bairro = st.sidebar.selectbox(
-    "Selecione um Bairro no Menu:", df["NOME"].unique(),
-    key="bairro", on_change=ao_trocar_no_menu
-)
-dados = df[df["NOME"] == bairro].iloc[0]
-cor_status = CORES_STATUS[dados["Status"]]
-
-st.sidebar.markdown(f"### 📍 {bairro}")
-st.sidebar.write(f"**Cobertura de árvores:** {formatar_pct(dados['cobertura_arborea'])}")
-st.sidebar.markdown(
-    f"**Status da Região:** <span class='selo-status' style='--cor-status:{cor_status}'></span>{dados['Status']}",
-    unsafe_allow_html=True,
-)
-
-
-# --- 2. MAPA COM O CONTORNO DOS BAIRROS ---
 st.title("Mapa Interativo das Áreas Verdes de Curitiba")
 st.write(
     f"Cada bairro é pintado conforme a parte da sua área coberta por árvores. A meta é de pelo menos "
     f"{META_ARBOREA}% de copa de árvores por bairro (regra 3-30-300). Clique em um bairro para ver os dados dele."
 )
 
+bairro = st.selectbox("Escolha um bairro:", df["NOME"].unique(), key="bairro", on_change=ao_trocar_no_menu)
+dados = df[df["NOME"] == bairro].iloc[0]
+cor_status = CORES_STATUS[dados["Status"]]
+st.markdown(
+    f"**{bairro}:** {formatar_pct(dados['cobertura_arborea'])} de cobertura de árvores · "
+    f"<span class='selo-status' style='--cor-status:{cor_status}'></span>{dados['Status']}",
+    unsafe_allow_html=True,
+)
+
+
+# --- 2. MAPA COM O CONTORNO DOS BAIRROS ---
 # Mapa claro ou escuro conforme o tema escolhido pelo usuário
 tema_escuro = st.context.theme.type == "dark"
 cor_divisa = "#101a12" if tema_escuro else "#ffffff"
@@ -141,8 +137,10 @@ fig_evolucao = px.line(
     evolucao, x="ano", y="vegetacao", color="Série", markers=True,
     labels={"ano": "Ano", "vegetacao": "Vegetação (% da área)", "Série": ""}, height=320,
 )
+# Contraste da linha com o fundo acima de 3:1 nos dois temas
+cor_linha = "#5CB8CB" if tema_escuro else "#17707F"
 fig_evolucao.for_each_trace(lambda t: t.update(
-    line={"color": "#17707F", "width": 3} if t.name == bairro else {"color": "#8a8a8a", "dash": "dash"}
+    line={"color": cor_linha, "width": 3} if t.name == bairro else {"color": "#8a8a8a", "dash": "dash"}
 ))
 fig_evolucao.update_layout(margin={"t": 10}, legend={"orientation": "h", "y": -0.25}, xaxis={"dtick": 1})
 st.plotly_chart(fig_evolucao, width="stretch")
