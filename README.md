@@ -2,7 +2,7 @@
 
 ![Status](https://img.shields.io/badge/Status-Concluído-success)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
-![Testes](https://github.com/Kauan-Vieira/curitiba-verde/actions/workflows/testes.yml/badge.svg)
+![Testes](https://github.com/Kauan-Vieira/curitiba.verde/actions/workflows/testes.yml/badge.svg)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Framework-FF4B4B)
 
 ![Mapa de Curitiba com os bairros coloridos conforme a quantidade de árvores](site/capa.jpg)
@@ -10,7 +10,7 @@
 ## 📌 Sobre o Projeto
 O **Curitiba Verde** mostra quantas árvores tem cada um dos 75 bairros de Curitiba e recebe sugestões de onde plantar mais. É uma Atividade Extensionista: o objetivo é facilitar o acesso à informação sobre as árvores da cidade e ouvir a comunidade.
 
-🌐 **Site:** https://kauan-vieira.github.io/curitiba-verde/
+🌐 **Site:** https://kauan-vieira.github.io/curitiba.verde/
 
 O projeto tem duas versões:
 - **`site/`**, a versão atual: um site estático. É a que está no ar.
@@ -35,10 +35,10 @@ O projeto tem duas versões:
 Clone o repositório e entre na pasta:
 
 ```bash
-git clone https://github.com/Kauan-Vieira/curitiba-verde.git
+git clone https://github.com/Kauan-Vieira/curitiba.verde.git
 ```
 ```bash
-cd curitiba-verde
+cd curitiba.verde
 ```
 
 ### 🗺️ Site
