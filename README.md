@@ -10,11 +10,11 @@
 ## 📌 Sobre o Projeto
 O **Curitiba Verde** mostra quantas árvores tem cada um dos 75 bairros de Curitiba e recebe sugestões de onde plantar mais. É uma Atividade Extensionista: o objetivo é facilitar o acesso à informação sobre as árvores da cidade e ouvir a comunidade.
 
-🌐 **App publicado hoje (Streamlit):** https://curitiba-verde.streamlit.app/
+🌐 **Site:** https://kauan-vieira.github.io/Atividade-Extensionista/
 
 O projeto tem duas versões:
-- **`site/`**, a versão nova: um site estático, feito para substituir o app. Ainda não está no ar (veja [Publicando o site](#-publicando-o-site)).
-- **`app.py`**, a versão em Streamlit, que continua no ar até a troca.
+- **`site/`**, a versão nova: um site estático, feito para substituir o app.
+- **`app.py`**, a versão em Streamlit, que continua no ar até a troca: https://curitiba-verde.streamlit.app/
 
 ## ✨ O que o site faz
 - **Mapa com as árvores de verdade:** cada bairro na cor do status e, por cima, a copa das árvores vista por satélite. Tem zoom e busca por nome.
@@ -91,7 +91,7 @@ O site novo não guarda senha nenhuma. Quem grava é um script do Google (Apps S
 4. Em **Executar como**, deixe **Eu**. Em **Quem pode acessar**, escolha **Qualquer pessoa**. Clique em **Implantar**.
 5. Autorize o acesso. O Google avisa que o app não foi verificado, porque o script é seu: **Avançado > Acessar o projeto**.
 6. Copie o **URL do app da Web**, que termina em `/exec`. Ao abrir no navegador, ele responde que o script está no ar.
-7. Cole o endereço em `ENVIO`, no arquivo `site/envio.js`.
+7. Cole o endereço em `ENVIO`, no arquivo `site/envio.js`, e [publique o site](#-publicando-o-site) de novo.
 8. Envie uma sugestão de teste pelo site e confira a linha na planilha.
 
 O endereço é público e serve só para enviar: ninguém lê a planilha por ele. Se mudar o script depois, use **Implantar > Gerenciar implantações > Editar > Nova versão**, para o endereço continuar o mesmo.

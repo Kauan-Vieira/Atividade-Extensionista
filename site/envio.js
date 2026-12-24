@@ -4,7 +4,7 @@
  * Endereço do script, que termina em /exec. É público, não é senha.
  * Vazio, o formulário avisa que o envio ainda não está ligado.
  */
-export const ENVIO = "";
+export const ENVIO = "https://script.google.com/macros/s/AKfycbzn6vQzbV26-jGWsCx0IH13oK4hZpIMKc11oOZK7mveQ0epVQa7M5hlSt3bf3Jh7L0Rmg/exec";
 
 const RECADOS = {
   limite: "Recebemos sugestões demais na última hora. Seu texto continua aqui: tente de novo mais tarde.",
