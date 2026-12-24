@@ -4,17 +4,14 @@ import re
 import pandas as pd
 import pytest
 
-from scripts.coletar_cobertura import ARQ_BAIRROS
-from scripts.gerar_site import (
-    ARQ_COPA, ARQ_COPA_DETALHE, ARQ_DADOS, cobertura_total, definir_status, nome_legivel, texto_dados,
-)
+from scripts.config import ARQ_BAIRROS, ARQ_COPA, ARQ_COPA_DETALHE, ARQ_DADOS, RAIZ, SITE
+from scripts.gerar_site import cobertura_total, definir_status, nome_legivel, texto_dados
 from scripts.preparar_publicacao import preparar
 
-SITE = ARQ_DADOS.parent
 
 
 def test_dados_do_site_estao_em_dia_com_os_csv():
-    # Se falhar, rode: python scripts/gerar_site.py
+    # Se falhar, rode: python -m scripts.gerar_site
     assert ARQ_DADOS.read_text(encoding="utf-8") == texto_dados()
 
 
@@ -62,14 +59,14 @@ def test_nome_legivel():
 def test_site_nao_depende_de_servidor_externo_para_o_mapa():
     # O mapa não pode sumir porque um serviço de terceiros caiu
     assert ARQ_COPA.exists() and ARQ_COPA_DETALHE.exists()
-    codigo = "".join(a.read_text(encoding="utf-8") for a in [*SITE.glob("*.js"), *SITE.glob("*.css")])
+    codigo = "".join(a.read_text(encoding="utf-8") for a in [*SITE.glob("js/*.js"), *SITE.glob("css/*.css")])
     assert not re.search(r"(fetch|import|url)\(\s*[\"']?https?:", codigo)
     assert not re.search(r"<(script|link|img)[^>]+(src|href)=\"https?:", (SITE / "index.html").read_text(encoding="utf-8"))
 
 
 def test_limites_do_formulario_sao_os_mesmos_do_script_da_planilha():
     pagina = (SITE / "index.html").read_text(encoding="utf-8")
-    script = (SITE.parent / "planilha" / "Codigo.gs").read_text(encoding="utf-8")
+    script = (RAIZ / "planilha" / "Codigo.gs").read_text(encoding="utf-8")
     for campo in ("endereco", "motivo"):
         no_site = re.search(rf'id="{campo}"[^>]*maxlength="(\d+)"', pagina).group(1)
         no_script = re.search(rf"TAMANHO_MAXIMO = .*{campo}: (\d+)", script).group(1)
@@ -78,13 +75,13 @@ def test_limites_do_formulario_sao_os_mesmos_do_script_da_planilha():
 
 def test_script_grava_as_colunas_que_a_planilha_ja_tem():
     # Mudar a ordem misturaria as sugestões novas com as antigas
-    script = (SITE.parent / "planilha" / "Codigo.gs").read_text(encoding="utf-8")
+    script = (RAIZ / "planilha" / "Codigo.gs").read_text(encoding="utf-8")
     assert json.loads(re.search(r"CABECALHO = (\[.*?\])", script).group(1)) == ["Data e hora", "Bairro", "Endereço", "Motivo"]
 
 
 def test_endereco_de_envio_esta_vazio_ou_e_um_script_do_google():
     # Colar o link da planilha ou o de teste (/dev) no lugar errado quebraria o envio
-    endereco = re.search(r'export const ENVIO = "(.*)";', (SITE / "envio.js").read_text(encoding="utf-8")).group(1)
+    endereco = re.search(r'export const ENVIO = "(.*)";', (SITE / "js" / "envio.js").read_text(encoding="utf-8")).group(1)
     assert endereco == "" or re.fullmatch(r"https://script\.google\.com/macros/s/[\w-]+/exec", endereco)
 
 
@@ -101,7 +98,7 @@ def test_todo_modulo_e_pedido_de_uma_vez():
     # Um módulo novo sem o modulepreload atrasaria o mapa em rede lenta
     pagina = (SITE / "index.html").read_text(encoding="utf-8")
     pedidos = set(re.findall(r'rel="modulepreload" href="(.+?)"', pagina))
-    assert pedidos == {a.name for a in SITE.glob("*.js")}
+    assert pedidos == {f"js/{a.name}" for a in SITE.glob("js/*.js")}
 
 
 def test_publicacao_coloca_o_endereco_nas_paginas(tmp_path):
@@ -110,7 +107,7 @@ def test_publicacao_coloca_o_endereco_nas_paginas(tmp_path):
     inicio, sobre = ((destino / a).read_text(encoding="utf-8") for a in ("index.html", "sobre.html"))
     assert '<link rel="canonical" href="https://exemplo.org/arvores/">' in inicio
     assert '<link rel="canonical" href="https://exemplo.org/arvores/sobre.html">' in sobre
-    assert 'content="https://exemplo.org/arvores/capa.jpg"' in inicio
+    assert 'content="https://exemplo.org/arvores/img/capa.jpg"' in inicio
     assert "https://exemplo.org/arvores/sobre.html" in (destino / "sitemap.xml").read_text(encoding="utf-8")
-    assert (destino / "capa.jpg").exists() and (destino / "dados.json").exists()
-    assert not (destino / "DESIGN.md").exists()  # documento interno não vai ao ar
+    assert (destino / "img" / "capa.jpg").exists() and (destino / "dados.json").exists()
+    assert not list(destino.rglob("*.md"))  # documentos internos não vão ao ar

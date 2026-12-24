@@ -7,14 +7,14 @@ import os
 import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from threading import Thread
 
 import pytest
 from axe_playwright_python.sync_playwright import Axe
 from playwright.sync_api import expect, sync_playwright
 
-SITE = Path(__file__).resolve().parent.parent / "site"
+from scripts.config import SITE
+
 SCRIPT = "https://script.google.com/macros/s/teste/exec"  # nunca é chamado: o teste responde no lugar
 COMPUTADOR = {"viewport": {"width": 1440, "height": 900}}
 CELULAR = {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True}
@@ -44,7 +44,7 @@ def navegador():
 
 @pytest.fixture
 def abrir(navegador, endereco):
-    """Abre uma página do site e, no fim do teste, confere que nenhum erro de script apareceu."""
+    """Abre uma página do site e, no fim do teste, confere que nada falhou: nem script, nem arquivo."""
     contextos, erros = [], []
 
     def _abrir(caminho="", responder=None, **opcoes):
@@ -53,10 +53,11 @@ def abrir(navegador, endereco):
         contextos.append(contexto)
         pagina = contexto.new_page()
         pagina.on("pageerror", lambda erro: erros.append(str(erro)))
+        pagina.on("response", lambda r: erros.append(f"{r.status} {r.url}") if r.status >= 400 else None)
         # Nenhum teste pode escrever na planilha de verdade
         pagina.route("https://script.google.com/**", lambda r: r.abort())
         if responder:
-            codigo = re.sub(r'ENVIO = ".*?"', f'ENVIO = "{SCRIPT}"', (SITE / "envio.js").read_text(encoding="utf-8"))
+            codigo = re.sub(r'ENVIO = ".*?"', f'ENVIO = "{SCRIPT}"', (SITE / "js" / "envio.js").read_text(encoding="utf-8"))
             pagina.route("**/envio.js", lambda r: r.fulfill(content_type="text/javascript", body=codigo))
             pagina.route(SCRIPT, responder)
         pagina.goto(endereco + caminho)
@@ -184,7 +185,7 @@ def test_rascunho_sobrevive_a_recarregar(abrir):
 def test_site_esta_ligado_a_planilha(abrir):
     p = abrir("#sugerir")
     expect(p.locator("#desligado")).to_be_hidden()
-    endereco = re.search(r'ENVIO = "(.*?)"', (SITE / "envio.js").read_text(encoding="utf-8")).group(1)
+    endereco = re.search(r'ENVIO = "(.*?)"', (SITE / "js" / "envio.js").read_text(encoding="utf-8")).group(1)
     assert re.fullmatch(r"https://script\.google\.com/macros/s/[\w-]+/exec", endereco)
 
 

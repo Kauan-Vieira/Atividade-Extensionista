@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const CODIGO = readFileSync(new URL("../planilha/Codigo.gs", import.meta.url), "utf8");
+const CODIGO = readFileSync(new URL("../../planilha/Codigo.gs", import.meta.url), "utf8");
 
 /** Uma célula como o Google a guarda: com apóstrofo na frente vira texto; com "=" vira fórmula. */
 const guardar = (v) => (v.startsWith("'") ? v.slice(1) : v.startsWith("=") ? { formula: v } : v);

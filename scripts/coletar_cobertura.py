@@ -1,8 +1,8 @@
 """Coleta a cobertura vegetal dos bairros de Curitiba a partir de imagens de satélite.
 
 Uso:
-    python scripts/coletar_cobertura.py                # atualiza o histórico do MapBiomas
-    python scripts/coletar_cobertura.py --worldcover   # recalcula a cobertura de árvores (ESA WorldCover)
+    python -m scripts.coletar_cobertura                # atualiza o histórico do MapBiomas
+    python -m scripts.coletar_cobertura --worldcover   # recalcula a cobertura de árvores (ESA WorldCover)
 
 Só o pedaço de Curitiba de cada mapa é baixado (os arquivos são Cloud-Optimized
 GeoTIFF), então cada ano leva poucos segundos.
@@ -17,34 +17,18 @@ from urllib.request import Request, urlopen
 
 import pandas as pd
 
-PASTA_DADOS = Path(__file__).resolve().parent.parent / "dados"
-ARQ_BAIRROS = PASTA_DADOS / "bairros_curitiba.csv"
-ARQ_HISTORICO = PASTA_DADOS / "historico_vegetacao.csv"
-ARQ_CONTORNOS = PASTA_DADOS / "bairros_curitiba.geojson"
-ARQ_FONTES = PASTA_DADOS / "fontes.json"
+from scripts.config import (
+    ARQ_BAIRROS, ARQ_CONTORNOS, ARQ_FONTES, ARQ_HISTORICO, GDAL, MAPBIOMAS_BUCKET, MAPBIOMAS_PASTA,
+    MAPBIOMAS_VEGETACAO, WORLDCOVER_ARVORES, WORLDCOVER_URL,
+)
 
-# MapBiomas, coleção de 10 m (imagens Sentinel-2)
-MAPBIOMAS_BUCKET = "https://storage.googleapis.com/mapbiomas-public"
-MAPBIOMAS_PASTA = "initiatives/brasil/lulc_10m/collection4/coverage/brazil_coverage/"
 PRIMEIRO_ANO = 2017
 # Cada ano sai no segundo semestre do ano seguinte. Passando disso, algo mudou na fonte
 ATRASO_MAX = 2
-# Classes de vegetação da legenda do MapBiomas: formações florestais, savânicas,
-# campestres e áreas úmidas, silvicultura, pastagem e mosaico de usos
-MAPBIOMAS_VEGETACAO = [3, 4, 5, 6, 9, 11, 12, 15, 21, 49, 50]
-
-# ESA WorldCover 10 m, versão 2021 (classe 10 = cobertura de árvores)
-WORLDCOVER_URL = ("https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/"
-                  "ESA_WorldCover_10m_2021_v200_S27W051_Map.tif")
-WORLDCOVER_ARVORES = [10]
 
 # Limites das conferências feitas antes de aceitar dados novos
 MEDIA_CIDADE_MIN, MEDIA_CIDADE_MAX = 10, 60
 VARIACAO_MAX_POR_ANO = 25  # pontos percentuais de um ano para o outro
-
-GDAL = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",
-            GDAL_HTTP_MULTIRANGE="YES", GDAL_HTTP_MERGE_CONSECUTIVE_RANGES="YES",
-            GDAL_HTTP_MAX_RETRY="5", GDAL_HTTP_RETRY_DELAY="2")
 
 
 def carregar_contornos():

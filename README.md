@@ -44,7 +44,7 @@ Os testes cobrem os cálculos, o site no navegador (com verificação de acessib
 pip install -r requirements-dev.txt
 playwright install chromium
 pytest
-node --test tests/planilha.test.mjs
+node --test tests/planilha/planilha.test.mjs
 ```
 
 Eles também rodam no GitHub Actions a cada pull request e a cada push na `main`.
@@ -73,9 +73,9 @@ Para refazer os cálculos manualmente:
 
 ```bash
 pip install -r requirements.txt
-python scripts/coletar_cobertura.py                # anos novos do MapBiomas
-python scripts/coletar_cobertura.py --worldcover   # inclui a cobertura de árvores
-python scripts/gerar_site.py                       # atualiza site/dados.json
+python -m scripts.coletar_cobertura                # anos novos do MapBiomas
+python -m scripts.coletar_cobertura --worldcover   # inclui a cobertura de árvores
+python -m scripts.gerar_site                       # atualiza site/dados.json
 ```
 
 ## Publicação
@@ -85,24 +85,37 @@ O site fica no GitHub Pages. O merge na `main` não publica sozinho: é preciso 
 Para hospedar em outro lugar, o comando abaixo monta a pasta pronta para envio, já com o endereço definitivo nas páginas:
 
 ```bash
-python scripts/preparar_publicacao.py https://endereco-do-site/ pasta-de-saida
+python -m scripts.preparar_publicacao https://endereco-do-site/ pasta-de-saida
 ```
 
 ## Estrutura
 
 ```
-site/            Site publicado
-dados/           Cobertura, histórico e contornos dos bairros
-scripts/         Coleta dos dados, geração dos arquivos do site e publicação
-planilha/        Apps Script que recebe as sugestões
-tests/           Testes automatizados
-docs/            Guia de configuração do formulário
+.github/workflows/   Testes, publicação do site e atualização mensal dos dados
+dados/               Cobertura, histórico e contornos dos bairros, com as fontes
+docs/                Documentação e imagens
+planilha/            Apps Script que recebe as sugestões
+scripts/             Coleta e processamento dos dados
+  config.py            Caminhos e fontes, compartilhados pelos demais
+  coletar_cobertura.py Calcula a vegetação a partir das imagens de satélite
+  gerar_site.py        Gera site/dados.json e as imagens da copa
+  gerar_capa.py        Gera a imagem de compartilhamento e o ícone
+  preparar_publicacao.py
+site/                Tudo o que vai ao ar
+  index.html, sobre.html
+  css/, js/, img/, fontes/
+  dados.json           Gerado por scripts/gerar_site.py
+tests/               Testes dos dados, dos scripts, do site e da planilha
 ```
+
+As partes dependem umas das outras em um só sentido: `dados/` alimenta `scripts/`, que gera arquivos em `site/`. O site não depende do Python para funcionar, e o que é gerado não deve ser editado à mão.
+
+No JavaScript, `app.js` coordena a página e cada módulo cuida de uma parte: `busca.js`, `zoom.js`, `vistas.js` (ranking, regionais e variação), `ficha.js` (textos de cada bairro), `sugestao.js` (formulário) e `envio.js` (comunicação com a planilha).
 
 Documentação complementar:
 
 - [Configurar o formulário de sugestões](docs/formulario.md)
-- [Decisões de design do site](site/DESIGN.md)
+- [Decisões de design do site](docs/design.md)
 
 ## Autor
 

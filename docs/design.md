@@ -2,12 +2,12 @@
 
 **Direção:** um atlas da cidade. O mapa é o protagonista, a página diz logo o que ele mostra e o resto fica quieto.
 
-**Situação:** identidade aprovada em 24/12/2026. Fases 0 a 5 prontas.
+**Situação:** identidade aprovada em 24/12/2026.
 
 ## Mapa
 Três camadas, todas servidas pelo próprio site:
 1. **Chão:** cada bairro na cor do status.
-2. **Copa:** as árvores reais, vistas do satélite (ESA WorldCover 2021, 10 m), em `copa.webp`. Ao aproximar, entra `copa-detalhe.webp`, com um pixel para cada 10 m.
+2. **Copa:** as árvores reais, vistas do satélite (ESA WorldCover 2021, 10 m), em `img/copa.webp`. Ao aproximar, entra `copa-detalhe.webp`, com um pixel para cada 10 m.
 3. **Divisas:** contornos dos bairros, que recebem o clique.
 
 ### Comportamento
@@ -69,4 +69,4 @@ O mapa vem logo abaixo da busca, e a ficha do bairro abre numa gaveta inferior.
 - **Alto contraste do Windows:** o que dependia de cor de fundo ganha borda.
 - **Navegadores anteriores a 2024:** ficam no tema claro. **Sem JavaScript:** a página explica.
 - **Rede lenta:** a página pede todos os arquivos de uma vez. A copa em detalhe só vem quando alguém aproxima o mapa.
-- **Compartilhamento:** `capa.jpg` não traz números, para não ficar desatualizada (`scripts/gerar_capa.py`).
+- **Compartilhamento:** `img/capa.jpg` não traz números, para não ficar desatualizada (`scripts/gerar_capa.py`).

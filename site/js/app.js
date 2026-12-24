@@ -342,7 +342,7 @@ function iniciar({ largura, altura, meta, anos_vegetacao: anos, cobertura_cidade
 let detalhe;
 function carregarDetalhe() {
   detalhe ??= Object.assign(new Image(), {
-    src: "copa-detalhe.webp",
+    src: "img/copa-detalhe.webp",
     onload() {
       const copa = palco.querySelector(".copa");
       copa.style.webkitMaskImage = copa.style.maskImage = `url(${this.src})`;

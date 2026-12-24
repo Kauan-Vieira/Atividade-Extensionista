@@ -3,7 +3,8 @@ import json
 
 import pandas as pd
 
-from scripts.coletar_cobertura import ARQ_BAIRROS, ARQ_FONTES, ARQ_HISTORICO, carregar_contornos, validar_ano
+from scripts.coletar_cobertura import carregar_contornos, validar_ano
+from scripts.config import ARQ_BAIRROS, ARQ_FONTES, ARQ_HISTORICO
 
 
 def test_cobertura_tem_os_75_bairros_sem_repeticao():

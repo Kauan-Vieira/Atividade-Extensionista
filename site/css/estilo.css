@@ -1,7 +1,7 @@
-/* Curitiba Verde: identidade descrita em DESIGN.md */
+/* Curitiba Verde: identidade descrita em docs/design.md */
 @font-face {
   font-family: Archivo;
-  src: url(fontes/archivo.woff2) format("woff2");
+  src: url(../fontes/archivo.woff2) format("woff2");
   font-weight: 100 900;
   font-stretch: 62% 125%;
   font-display: swap;
@@ -184,7 +184,7 @@ textarea.campo { min-height: 96px; resize: vertical; field-sizing: content; max-
 .cidade.voando { transition: transform .7s var(--suave); }
 .ampliado .notas { display: none; }
 .chao path { fill: var(--cor); stroke: var(--calcario); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-.copa { background: var(--copa); -webkit-mask: url(copa.webp) 0 0 / 100% 100% no-repeat; mask: url(copa.webp) 0 0 / 100% 100% no-repeat; pointer-events: none; animation: brota 1.2s var(--suave); }
+.copa { background: var(--copa); -webkit-mask: url(../img/copa.webp) 0 0 / 100% 100% no-repeat; mask: url(../img/copa.webp) 0 0 / 100% 100% no-repeat; pointer-events: none; animation: brota 1.2s var(--suave); }
 @keyframes brota { from { opacity: 0; } }
 /* Os contornos saem do mapa em onda, do menos ao mais arborizado */
 .cidade path { transition: transform .9s cubic-bezier(.5, 0, .1, 1) calc(var(--ordem, 0) * 7ms), fill-opacity .25s, stroke-opacity .3s .9s; }
