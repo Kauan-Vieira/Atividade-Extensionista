@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curitiba Verde</title>
+<meta name="description" content="Veja quantas árvores tem o seu bairro. O Curitiba Verde mostra a cobertura de árvores dos 75 bairros de Curitiba, medida por satélite, e recebe sugestões de plantio.">
+<link rel="icon" href="marca.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<!-- Ícones do projeto: traço de 1,75, cantos arredondados, grade de 24 -->
+<svg hidden>
+  <symbol id="i-araucaria" viewBox="0 0 24 24"><path d="M12 22V5M3 5.5c1.2 4 4.6 6 9 6s7.8-2 9-6M5.5 11.5c1 3 3.3 4.5 6.5 4.5s5.5-1.5 6.5-4.5M8.5 3.5c.6 1.7 1.8 2.5 3.5 2.5s2.9-.8 3.5-2.5"/></symbol>
+  <symbol id="i-muda" viewBox="0 0 24 24"><path d="M12 21v-9M12 14c0-4-2.5-6.5-7.5-6.5C4.5 12 7 14 12 14ZM12 11c0-4.5 2.5-7.5 7.5-7.5 0 5-2.5 7.5-7.5 7.5ZM7 21h10"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+</svg>
+
+<header>
+  <a class="marca" href="./"><svg class="icone" aria-hidden="true"><use href="#i-araucaria"/></svg>Curitiba Verde</a>
+  <!-- Até a fase 4, sugestões e textos do projeto continuam no app atual -->
+  <nav aria-label="Páginas">
+    <a href="./" aria-current="page">Mapa</a>
+    <a href="https://curitiba-verde.streamlit.app/sugestoes">Sugerir plantio</a>
+    <a href="https://curitiba-verde.streamlit.app/sobre">Sobre</a>
+  </nav>
+</header>
+
+<main>
+  <section class="painel">
+    <h1>48 dos 75 bairros de Curitiba têm menos árvores do que o recomendado</h1>
+    <p class="abre">A recomendação internacional é que a copa das árvores cubra pelo menos 30% de cada bairro. Veja como está o seu.</p>
+
+    <label for="bairro">Bairro</label>
+    <div class="seletor">
+      <select id="bairro"><option value="">Escolha na lista ou toque no mapa</option></select>
+      <svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg>
+    </div>
+
+    <div id="ficha" aria-live="polite" hidden></div>
+  </section>
+
+  <section class="mapa" aria-label="Mapa da cobertura de árvores">
+    <ul id="legenda" class="legenda"></ul>
+    <div id="palco" class="palco">
+      <p class="espera">Carregando o mapa…</p>
+    </div>
+  </section>
+
+  <section id="destaques" class="destaques" hidden>
+    <h2>Onde mais faltam árvores</h2>
+    <ol></ol>
+  </section>
+</main>
+
+<footer>
+  <p>Árvores: <a href="https://esa-worldcover.org/">ESA WorldCover</a> 2021, com 10 m de resolução. Vegetação ao longo dos anos: <a href="https://brasil.mapbiomas.org/">MapBiomas</a>. Contornos dos bairros: IPPUC, via <a href="https://github.com/gustavokira/geo-curitiba">geo-curitiba</a>. Meta de 30%: regra 3-30-300 (Konijnendijk, 2023).</p>
+  <p>Atividade extensionista desenvolvida por Kauan. <a href="https://github.com/Kauan-Vieira/Atividade-Extensionista">Código no GitHub</a>.</p>
+</footer>
+
+<script type="module" src="mapa.js"></script>
+</body>
+</html>

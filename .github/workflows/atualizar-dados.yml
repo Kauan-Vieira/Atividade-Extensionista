@@ -26,6 +26,9 @@ jobs:
       - name: Coletar anos novos do MapBiomas
         run: python scripts/coletar_cobertura.py --resumo resumo.md
 
+      - name: Atualizar os dados do site
+        run: python scripts/gerar_site.py
+
       - name: Rodar os testes com os dados novos
         run: pytest -v
 
@@ -34,7 +37,9 @@ jobs:
         uses: peter-evans/create-pull-request@v7
         with:
           branch: dados/atualizacao-mapbiomas
-          add-paths: src/Dados-Bairros/
+          add-paths: |
+            src/Dados-Bairros/
+            site/dados.json
           commit-message: Atualiza a vegetação dos bairros com dados novos do MapBiomas
           title: Atualiza a vegetação dos bairros com dados novos do MapBiomas
           body-path: resumo.md

@@ -1,0 +1,148 @@
+/* Curitiba Verde: identidade descrita em DESIGN.md */
+@font-face {
+  font-family: Archivo;
+  src: url(fontes/archivo.woff2) format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  /* Pedra, basalto e araucária */
+  --calcario: light-dark(#f7f8f5, #0f1613);
+  --basalto: light-dark(#17201c, #e7ece7);
+  --basalto-suave: light-dark(#55625b, #a3b0a8);
+  --linha: light-dark(#d5dbd5, #2a3630);
+  --araucaria: light-dark(#17422f, #143626);
+  --sobre-araucaria: #f7f8f5;
+  --sobre-araucaria-suave: #bfd3c6;
+  /* Mapa: iguais nos dois temas, distinguíveis com daltonismo */
+  --critico: #c9512e;  /* terra */
+  --alerta: #dda02b;   /* ipê-amarelo */
+  --bom: #35a688;      /* mata */
+  --copa: #0d3b29;     /* copa das árvores */
+
+  --raio: 10px;
+  --suave: cubic-bezier(.2, .8, .2, 1);
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--calcario); color: var(--basalto); font: 16px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif; overflow-x: clip; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--alerta); outline-offset: 3px; border-radius: 4px; }
+.icone { width: 1.5em; height: 1.5em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* --- Topo --- */
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 24px; padding: 4px max(3vw, 16px); background: var(--araucaria); color: var(--sobre-araucaria); }
+.marca { display: flex; align-items: center; gap: 8px; min-height: 52px; font-size: 19px; font-weight: 750; font-stretch: 112%; text-decoration: none; }
+nav { display: flex; gap: 20px; }
+nav a { display: flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--sobre-araucaria-suave); }
+nav a:hover, nav a[aria-current] { color: var(--sobre-araucaria); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
+
+/* --- Painel e mapa --- */
+main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; min-height: calc(100svh - 60px); background: linear-gradient(90deg, var(--araucaria) 41.67%, transparent 0); }
+.painel, .destaques { grid-column: 1; color: var(--sobre-araucaria); padding: clamp(20px, 4vh, 48px) clamp(16px, 3vw, 48px) 32px max(3vw, 16px); }
+h1 { margin: 0 0 16px; font-size: clamp(30px, 3.3vw, 48px); line-height: 1.06; font-weight: 750; font-stretch: 112%; letter-spacing: -.012em; text-wrap: balance; max-width: 17em; }
+.abre { margin: 0 0 24px; max-width: 52ch; color: var(--sobre-araucaria-suave); font-size: 17px; }
+label { display: block; margin-bottom: 6px; font-weight: 600; }
+.seletor { position: relative; max-width: 420px; }
+.seletor .icone { position: absolute; right: 12px; top: 12px; pointer-events: none; color: #17201c; }
+select { appearance: none; width: 100%; height: 48px; padding: 0 44px 0 14px; border: 0; border-radius: var(--raio); background: #f7f8f5; color: #17201c; font: inherit; cursor: pointer; }
+
+/* --- Bairros com menos árvores (some quando há um bairro escolhido) --- */
+.destaques { padding-top: 0; }
+.destaques h2 { margin: 0 0 8px; font-size: 20px; font-weight: 700; font-stretch: 108%; }
+.destaques ol { max-width: 420px; margin: 0; padding: 0; list-style: none; }
+.destaques button { display: grid; grid-template-columns: minmax(0, 1fr) 96px 48px; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0; border: 0; border-top: 1px solid rgb(255 255 255 / .18); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.destaques button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.destaques .regua { margin: 0; height: 8px; }
+.destaques .regua b { top: -4px; height: 16px; }
+.destaques .regua b::after { content: none; }
+.destaques strong { text-align: right; font-variant-numeric: tabular-nums; }
+.destaques p { margin: 8px 0 0; color: var(--sobre-araucaria-suave); font-size: 14px; }
+
+/* --- Ficha do bairro --- */
+#ficha { max-width: 420px; margin-top: 28px; }
+#ficha h2 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 700; font-stretch: 108%; }
+#ficha p { margin: 0; }
+#ficha .regional { color: var(--sobre-araucaria-suave); }
+#ficha .numero { margin-top: 12px; font-size: 64px; line-height: 1; font-weight: 750; font-stretch: 100%; letter-spacing: -.02em; }
+#ficha .numero small { display: block; margin-top: 4px; font-size: 16px; line-height: 1.4; font-weight: 400; letter-spacing: 0; }
+.regua { position: relative; height: 12px; margin: 20px 0 34px; border-radius: 4px; background: rgb(255 255 255 / .16); }
+.regua i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; transform-origin: left; animation: cresce .5s var(--suave); }
+.regua b { position: absolute; top: -5px; height: 22px; border-left: 2px solid var(--sobre-araucaria); }
+.regua b::after { content: "meta 30%"; position: absolute; top: 22px; left: 0; transform: translateX(-50%); white-space: nowrap; font-size: 13px; font-weight: 500; }
+#ficha .situacao { font-size: 18px; font-weight: 600; }
+#ficha .tempo { margin-top: 10px; color: var(--sobre-araucaria-suave); font-size: 15px; }
+.acao { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 20px; padding: 8px 18px; border-radius: var(--raio); background: var(--alerta); color: #17201c; font-weight: 650; text-decoration: none; transition: background .2s; }
+.acao:hover { background: #ecb548; }
+.fechar { display: none; }
+@keyframes cresce { from { transform: scaleX(0); } }
+
+.mapa { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; padding: clamp(16px, 3vh, 32px) max(3vw, 16px) 16px; }
+.legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; margin: 0 0 16px; padding: 0; list-style: none; font-size: 15px; }
+.legenda li { display: flex; align-items: center; gap: 8px; }
+.legenda i { width: 16px; height: 16px; border-radius: 4px; background: var(--cor); }
+.legenda span { color: var(--basalto-suave); }
+.palco { position: relative; flex: 1; display: grid; place-items: start center; }
+.espera { color: var(--basalto-suave); }
+
+/* O desenho tem três camadas: chão (cor do status), copa das árvores e divisas */
+.cidade { container-type: size; position: relative; height: min(calc(100svh - 170px), 1100px); min-height: 480px; aspect-ratio: var(--proporcao); }
+.cidade > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cidade svg { overflow: visible; }
+.chao path { fill: var(--cor); }
+.copa { background: var(--copa); -webkit-mask: url(copa.webp) 0 0 / 100% 100% no-repeat; mask: url(copa.webp) 0 0 / 100% 100% no-repeat; pointer-events: none; animation: brota 1.2s var(--suave); }
+@keyframes brota { from { opacity: 0; } }
+.divisas path { fill: var(--calcario); fill-opacity: 0; stroke: var(--calcario); stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill-opacity .25s; }
+.divisas.focado path { fill-opacity: .68; }
+.divisas path:hover { fill-opacity: 0; }
+.divisas path.atual { fill-opacity: 0; stroke: var(--basalto); stroke-width: 2.5px; }
+.notas { pointer-events: none; }
+.notas line { stroke: var(--basalto); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.notas line.halo { stroke: var(--calcario); stroke-width: 5px; }
+.notas circle { fill: var(--basalto); stroke: var(--calcario); stroke-width: 4; }
+.notas text { fill: var(--basalto); font-weight: 700; }
+.notas tspan + tspan { font-weight: 400; fill: var(--basalto-suave); }
+
+/* Mapa pequeno demais: as notas ficariam ilegíveis */
+@container (max-height: 660px) { .notas { display: none; } }
+@media (max-width: 1150px) { .notas { display: none; } }
+
+#dica { position: fixed; z-index: 3; left: 0; top: 0; padding: 6px 10px; border-radius: 6px; background: var(--basalto); color: var(--calcario); font-size: 14px; line-height: 1.3; pointer-events: none; white-space: nowrap; }
+#dica b { display: block; }
+
+footer { padding: 24px max(3vw, 16px) 32px; border-top: 1px solid var(--linha); color: var(--basalto-suave); font-size: 14px; }
+footer p { margin: 0 0 8px; max-width: 100ch; }
+
+/* --- Telas estreitas: mapa embaixo do painel e ficha em gaveta --- */
+@media (max-width: 860px) {
+  main { display: block; background: none; }
+  .painel, .destaques { background: var(--araucaria); }
+  .painel { padding-bottom: 24px; }
+  .seletor { max-width: none; }
+  .destaques { padding-top: 24px; }
+  .destaques ol { max-width: none; }
+  .legenda { flex-direction: column; gap: 2px; }
+  .cidade { height: auto; min-height: 0; width: min(100%, 460px); }
+  #ficha { position: fixed; z-index: 2; inset: auto 0 0; max-width: none; margin: 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--araucaria); border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgb(0 0 0 / .28); animation: sobe .35s var(--suave); }
+  #ficha h2 { font-size: 20px; padding-right: 48px; }
+  #ficha .numero { margin-top: 6px; font-size: 40px; }
+  #ficha .numero small { display: inline; margin-left: 8px; }
+  .regua { margin: 14px 0 30px; }
+  #ficha .situacao { font-size: 16px; }
+  #ficha .tempo { margin-top: 4px; font-size: 14px; }
+  .acao { display: flex; justify-content: center; margin-top: 12px; }
+  .fechar { display: grid; place-items: center; position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer; }
+  /* Espaço para rolar o mapa e o rodapé acima da gaveta */
+  body.com-ficha { padding-bottom: 330px; }
+}
+@keyframes sobe { from { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

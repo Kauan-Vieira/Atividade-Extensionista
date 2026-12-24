@@ -57,6 +57,15 @@ Execute a aplicação:
 streamlit run app.py
 ```
 
+### 🗺️ Site novo (em construção)
+
+A pasta `site/` tem a nova versão do Curitiba Verde, que vai substituir o app em Streamlit. É um site estático, sem etapa de build:
+
+```Bash
+python -m http.server 8000 --directory site
+```
+Abra http://localhost:8000. Se os dados dos bairros mudarem, rode `python scripts/gerar_site.py` para atualizar o site.
+
 ### 📝 Configurando a planilha de sugestões (Google Sheets)
 
 Sem esta configuração o app funciona normalmente, mas o formulário avisa que o envio ainda não está configurado.
@@ -93,8 +102,13 @@ Os testes também rodam automaticamente no GitHub Actions a cada push e pull req
 │       ├── historico_vegetacao.csv    # Vegetação por bairro e ano (MapBiomas)
 │       ├── fontes.json                # Fonte e data de cada cálculo
 │       └── bairros_curitiba.geojson   # Contorno dos bairros (IPPUC)
+├── site/                      # Site novo, em construção (HTML, CSS e JS)
+│   ├── index.html, estilo.css, mapa.js
+│   ├── dados.json, copa.webp  # Gerados por scripts/gerar_site.py
+│   └── DESIGN.md              # Identidade visual e decisões de design
 ├── scripts/coletar_cobertura.py  # Coleta dos dados de satélite
-├── tests/test_app.py          # Testes automáticos (pytest + AppTest do Streamlit)
+├── scripts/gerar_site.py      # Prepara os dados do site
+├── tests/                     # Testes automáticos (pytest + AppTest do Streamlit)
 ├── style.css                  # Estilização visual da interface
 ├── .streamlit/config.toml     # Paletas dos temas claro e escuro
 ├── .streamlit/secrets.toml.example  # Modelo das credenciais da planilha
