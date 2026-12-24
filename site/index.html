@@ -3,11 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Curitiba Verde</title>
+<title>Curitiba Verde: quantas árvores tem o seu bairro?</title>
 <meta name="description" content="Veja quantas árvores tem o seu bairro. O Curitiba Verde mostra a cobertura de árvores dos 75 bairros de Curitiba, medida por satélite, e recebe sugestões de plantio.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Curitiba Verde">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Quantas árvores tem o seu bairro?">
+<meta property="og:description" content="Veja no mapa a cobertura de árvores dos 75 bairros de Curitiba, compare bairros e sugira onde plantar.">
+<meta name="theme-color" content="#17422f">
 <link rel="icon" href="marca.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone.png">
 <link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
+<!-- Pede tudo de uma vez, em vez de um arquivo descobrir o outro: o mapa aparece antes em rede lenta -->
+<link rel="preload" href="dados.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="busca.js">
+<link rel="modulepreload" href="envio.js">
+<link rel="modulepreload" href="ficha.js">
+<link rel="modulepreload" href="sugestao.js">
+<link rel="modulepreload" href="vistas.js">
+<link rel="modulepreload" href="zoom.js">
 </head>
 <body>
 
@@ -48,7 +64,7 @@
     </div>
     <p id="busca-aviso" class="aviso" role="status"></p>
 
-    <div id="ficha" aria-live="polite" hidden></div>
+    <div id="ficha" hidden></div>
   </section>
 
   <!-- O id não pode ser igual ao link #sugerir: o navegador rolaria a página até aqui -->
@@ -98,6 +114,7 @@
   </section>
 
   <section class="mapa" aria-label="Mapa da cobertura de árvores">
+    <a id="ir-tabela" class="so-foco" href="#lista" hidden>Ir para a tabela com os números do mapa</a>
     <div id="vistas" class="vistas" role="group" aria-label="Forma de ver os bairros" hidden>
       <button type="button" data-vista="mapa" aria-pressed="true">Mapa</button>
       <button type="button" data-vista="ranking" aria-pressed="false">Ranking</button>
@@ -108,6 +125,7 @@
     <ul id="legenda" class="legenda"></ul>
     <div id="palco" class="palco">
       <p class="espera">Carregando o mapa…</p>
+      <noscript><style>.espera { display: none; }</style><p>O mapa precisa de JavaScript. Ative no navegador para ver os dados do seu bairro.</p></noscript>
     </div>
     <div class="trilho">
       <div id="controles" class="controles" role="group" aria-label="Zoom do mapa" hidden>
@@ -125,7 +143,7 @@
 </main>
 
 <section class="tabela">
-  <details>
+  <details id="lista">
     <summary>Ver os 75 bairros em tabela</summary>
     <div class="rolagem" tabindex="0" role="region" aria-label="Tabela dos bairros">
       <table>
@@ -135,6 +153,8 @@
     </div>
   </details>
 </section>
+
+<p id="anuncio" class="so-leitor" role="status"></p>
 
 <footer>
   <p>Árvores: <a href="https://esa-worldcover.org/">ESA WorldCover</a> 2021, com 10 m de resolução. Vegetação ao longo dos anos: <a href="https://brasil.mapbiomas.org/">MapBiomas</a>. Contornos dos bairros: IPPUC, via <a href="https://github.com/gustavokira/geo-curitiba">geo-curitiba</a>. Meta de 30%: regra 3-30-300 (Konijnendijk, 2023).</p>

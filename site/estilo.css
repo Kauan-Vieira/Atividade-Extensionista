@@ -28,6 +28,10 @@
   --raio: 10px;
   --suave: cubic-bezier(.2, .8, .2, 1);
 }
+/* Navegadores anteriores a 2024, que não conhecem light-dark(): ficam no tema claro */
+@supports not (color: light-dark(#000, #fff)) {
+  :root { color-scheme: light; --calcario: #f7f8f5; --basalto: #17201c; --basalto-suave: #55625b; --linha: #d5dbd5; --araucaria: #17422f; }
+}
 :root[data-theme=light] { color-scheme: light; }
 :root[data-theme=dark] { color-scheme: dark; }
 
@@ -36,6 +40,8 @@
 body { margin: 0; background: var(--calcario); color: var(--basalto); font: 16px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif; overflow-x: clip; }
 a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--alerta); outline-offset: 3px; border-radius: 4px; }
+.so-leitor, .so-foco:not(:focus) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.so-foco:focus { align-self: center; padding: 10px 0; }
 .icone { width: 1.5em; height: 1.5em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* --- Topo --- */
@@ -285,6 +291,16 @@ footer p { margin: 0 0 8px; max-width: 100ch; }
   .com-ficha .controles { bottom: calc(var(--gaveta, 340px) + 16px); }
 }
 @keyframes sobe { from { transform: translateY(100%); } }
+
+/* --- Alto contraste (Windows): o sistema apaga os fundos, então o que dependia deles ganha borda --- */
+@media (forced-colors: active) {
+  .legenda i, .cores i, td i, [role=listbox] i, .regua i, .copa { forced-color-adjust: none; }
+  .busca input, .campo, .opcoes, .acao, .recado, #dica { border: 1px solid; }
+  @media (max-width: 860px) { #ficha { border-top: 2px solid; } }
+  .regua { outline: 1px solid; }
+  .vistas button[aria-pressed=true], [role=listbox] li[aria-selected=true] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .sugerir [aria-invalid=true] { border-width: 3px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

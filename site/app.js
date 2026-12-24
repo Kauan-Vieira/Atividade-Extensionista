@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 const apelido = (nome) => nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replaceAll(" ", "-");
 const estreita = matchMedia("(max-width: 860px)");
 const calmo = matchMedia("(prefers-reduced-motion: reduce)");
-const TITULO = document.title;
+const TITULO = "Curitiba Verde", TITULO_INICIAL = document.title;
 
 const palco = $("palco"), ficha = $("ficha"), destaques = $("destaques"), legenda = $("legenda"), sugerir = $("plantio");
 
@@ -51,6 +51,7 @@ function iniciar({ largura, altura, meta, anos_vegetacao: anos, cobertura_cidade
   const caixas = formas.map((f) => f.getBBox());
   const apelidos = bairros.map((b) => apelido(b.nome));
   const dica = Object.assign(document.createElement("div"), { id: "dica", hidden: true });
+  dica.setAttribute("aria-hidden", "true"); // só repete, para o mouse, o que está na ficha e na tabela
   document.body.append(dica);
 
   let atual = -1;          // bairro escolhido
@@ -114,6 +115,14 @@ function iniciar({ largura, altura, meta, anos_vegetacao: anos, cobertura_cidade
 
   $("achado").textContent = achado(vista, contexto);
   $("vistas").hidden = false;
+  // O desenho não é lido por leitor de tela; a tabela traz os mesmos números
+  $("ir-tabela").hidden = false;
+  $("ir-tabela").onclick = (e) => {
+    e.preventDefault();
+    $("lista").open = true;
+    $("lista").scrollIntoView();
+    $("lista").querySelector("summary").focus();
+  };
   $("vistas").onclick = (e) => {
     const botao = e.target.closest("button");
     if (botao) verComo(botao.dataset.vista);
@@ -162,7 +171,7 @@ function iniciar({ largura, altura, meta, anos_vegetacao: anos, cobertura_cidade
     ficha.hidden = !b || sugerindo;
     destaques.hidden = !!b || sugerindo;
     busca.mostrar(atual);
-    document.title = sugerindo ? `Sugerir plantio${b ? " em " + b.nome : ""} | ${TITULO}` : !b ? TITULO : outro ? `${b.nome} e ${outro.nome} | ${TITULO}` : `${b.nome}: ${pct(b.cobertura)} de árvores | ${TITULO}`;
+    document.title = sugerindo ? `Sugerir plantio${b ? " em " + b.nome : ""} | ${TITULO}` : !b ? TITULO_INICIAL : outro ? `${b.nome} e ${outro.nome} | ${TITULO}` : `${b.nome}: ${pct(b.cobertura)} de árvores | ${TITULO}`;
     if (guardar && mudou) {
       // Trocar o bairro dentro do formulário não enche o botão voltar
       const link = sugerindo ? linkSugerir(atual) : linkDe(atual, par) || location.pathname + location.search;
@@ -178,9 +187,15 @@ function iniciar({ largura, altura, meta, anos_vegetacao: anos, cobertura_cidade
     // Desenha a divisa dos escolhidos por cima das vizinhas
     divisas.append(...[atual, par].filter((n) => n >= 0).map((n) => formas[n]));
     if (voar && vista === "mapa") zoom.enquadrar(unir([atual, par].filter((n) => n >= 0).map(caixaNaTela)));
-    if (sugerindo) return;
+    if (sugerindo) {
+      if (mudou) $("anuncio").textContent = `Bairro do plantio: ${b.nome}`;
+      return;
+    }
 
     ficha.innerHTML = outro ? textoComparacao(b, outro, contexto) : textoFicha(b, { ...contexto, linkSugerir: linkSugerir(atual) });
+    // Uma frase para o leitor de tela, em vez de ler a ficha inteira com os botões
+    const situacao = ficha.querySelector(".situacao").textContent;
+    if (mudou) $("anuncio").textContent = outro ? situacao : `${b.nome}: ${pct(b.cobertura)} da área coberta por árvores. ${situacao}`;
     ficha.querySelector(".fechar").onclick = () => (outro ? escolher(i) : escolher(-1));
     ficha.querySelector(".compartilhar").onclick = () => compartilhar(b, outro, linkDe(atual, par));
     if (outro) ficha.querySelector(".encerrar").onclick = () => { escolher(i); focarFicha(); };
