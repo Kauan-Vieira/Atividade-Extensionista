@@ -15,7 +15,8 @@ def mapbiomas(monkeypatch, tmp_path):
     historico = tmp_path / "historico.csv"
     monkeypatch.setattr(coleta, "ARQ_HISTORICO", historico)
 
-    def preparar(abertos=(), hoje=2026, coletados=range(2017, 2026), codigo=403):
+    def preparar(abertos=(), hoje=2026, coletados=range(2017, 2026), codigo=403, contornos_atuais=True):
+        monkeypatch.setattr(coleta, "historico_usa_contornos_atuais", lambda: contornos_atuais)
         pd.DataFrame([{"NOME": f"B{i}", "ano": a, "vegetacao": 20.0} for a in coletados for i in range(75)],
                      columns=["NOME", "ano", "vegetacao"]).to_csv(historico, index=False)
         monkeypatch.setattr(coleta, "date", type("Hoje", (), {"today": staticmethod(lambda: date(hoje, 12, 3))}))
@@ -60,6 +61,21 @@ def test_ano_novo_entra_no_historico(mapbiomas):
 def test_historico_vazio_busca_todos_os_anos(mapbiomas):
     mapbiomas(abertos=range(2017, 2026), coletados=[])
     assert atualizar() == list(range(2017, 2026))
+
+
+def test_contornos_novos_refazem_a_serie_inteira(mapbiomas):
+    # Medir um ano novo em contornos diferentes dos anteriores criaria uma mudança que não existiu
+    historico = mapbiomas(abertos=range(2017, 2027), hoje=2027, contornos_atuais=False)
+    assert atualizar() == list(range(2017, 2027))
+    serie = pd.read_csv(historico)
+    assert len(serie) == 75 * 10 and (serie["vegetacao"] == 21.0).all()
+
+
+def test_contornos_novos_esperam_o_mapbiomas_reabrir(mapbiomas):
+    historico = mapbiomas(abertos=[], contornos_atuais=False)
+    antes = historico.read_bytes()
+    assert atualizar() == []
+    assert historico.read_bytes() == antes
 
 
 @pytest.mark.parametrize("abertos", [[], range(2017, 2026)], ids=["fechado", "mudou-de-endereco"])

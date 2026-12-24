@@ -55,11 +55,15 @@ Eles também rodam no GitHub Actions a cada pull request e a cada push na `main`
 |---|---|---|
 | Cobertura de árvores | [ESA WorldCover](https://esa-worldcover.org/), resolução de 10 m | 2021 |
 | Evolução da vegetação | [MapBiomas](https://brasil.mapbiomas.org/), coleção de 10 m | 2017 a 2025 |
-| Contornos dos bairros | IPPUC, via [geo-curitiba](https://github.com/gustavokira/geo-curitiba) | |
+| Bairros e regionais | [GeoCuritiba](https://geocuritiba.ippuc.org.br/), do IPPUC | Decreto 844/2018 |
 
 Um bairro é classificado como crítico abaixo de 15% de cobertura, em alerta entre 15% e 30% e bom a partir de 30%. A meta vem da regra 3-30-300 (Konijnendijk, 2023).
 
-Os números têm limites. Cada ponto da imagem cobre 10 m por 10 m, então árvores pequenas e isoladas podem não aparecer, e plantios ou cortes posteriores a 2021 não entram na cobertura. As duas fontes também medem coisas diferentes: o MapBiomas inclui campos, áreas úmidas, silvicultura e pastagens, e serve para acompanhar a tendência, não para comparar com o WorldCover.
+Os números são estimativas. O WorldCover classifica como árvores os pontos dominados por elas, a partir de 10% de cobertura, o que é uma aproximação da copa. Seu acerto geral é de [76,7%](https://pure.iiasa.ac.at/18983/1/WorldCover_PUM_V2.0.pdf), medido no mundo todo e somando todas as classes. Cada ponto da imagem cobre 10 m por 10 m, então árvores pequenas e isoladas podem não aparecer, e plantios ou cortes posteriores a 2021 não entram na cobertura. As duas fontes também medem coisas diferentes: o MapBiomas inclui campos, áreas úmidas, silvicultura, pastagens e áreas que misturam agricultura e pastagem, e serve para acompanhar a tendência, não para comparar com o WorldCover.
+
+O Campo Comprido é dividido entre duas regionais. Ele é contado inteiro na Portão, critério adotado pelo IPPUC, que abriga 83% da sua área.
+
+O histórico do MapBiomas foi medido com contornos antigos, deslocados cerca de 70 m dos oficiais, porque estavam em outro sistema de coordenadas (SAD69). A cobertura de árvores já usa os contornos corrigidos. A série histórica será recalculada pelo workflow mensal quando o download dos mapas for reaberto.
 
 As classes usadas e a data de cada cálculo estão em `dados/fontes.json`.
 
@@ -73,6 +77,7 @@ Para refazer os cálculos manualmente:
 
 ```bash
 pip install -r requirements.txt
+python -m scripts.coletar_contornos                # só se a divisão dos bairros mudar
 python -m scripts.coletar_cobertura                # anos novos do MapBiomas
 python -m scripts.coletar_cobertura --worldcover   # inclui a cobertura de árvores
 python -m scripts.gerar_site                       # atualiza site/dados.json
@@ -97,6 +102,7 @@ docs/                Documentação e imagens
 planilha/            Apps Script que recebe as sugestões
 scripts/             Coleta e processamento dos dados
   config.py            Caminhos e fontes, compartilhados pelos demais
+  coletar_contornos.py Baixa os contornos oficiais e as regionais
   coletar_cobertura.py Calcula a vegetação a partir das imagens de satélite
   gerar_site.py        Gera site/dados.json e as imagens da copa
   gerar_capa.py        Gera a imagem de compartilhamento e o ícone

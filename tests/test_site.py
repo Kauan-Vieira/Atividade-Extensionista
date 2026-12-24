@@ -40,9 +40,9 @@ def test_texto_de_abertura_usa_os_numeros_dos_dados():
     dados = json.loads(texto_dados())
     pagina = (SITE / "index.html").read_text(encoding="utf-8")
     menor, *_, maior = sorted(dados["bairros"], key=lambda b: b["cobertura"])
-    for trecho in (f"chega a {dados['cobertura_cidade']}%", f"{menor['cobertura']}% no {menor['nome']}",
-                   f"{maior['cobertura']}% no {maior['nome']}"):
-        assert trecho.replace(".", ",") in pagina
+    for trecho in (f"chega a {dados['cobertura_cidade']}%", f"{menor['cobertura']}% n[oa] {menor['nome']}",
+                   f"{maior['cobertura']}% n[oa] {maior['nome']}"):
+        assert re.search(trecho.replace(".", ","), pagina), trecho
 
 
 def test_total_de_um_conjunto_pesa_a_area_dos_bairros():

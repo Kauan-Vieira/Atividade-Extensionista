@@ -105,11 +105,20 @@ def validar_ano(valores, anterior=None):
     return problemas
 
 
+def historico_usa_contornos_atuais():
+    fontes = json.loads(ARQ_FONTES.read_text(encoding="utf-8"))
+    return fontes["historico_vegetacao"].get("contornos_de") == fontes["contornos"]["coletado_em"]
+
+
 def atualizar_historico(nomes, geoms):
     historico = pd.read_csv(ARQ_HISTORICO) if ARQ_HISTORICO.exists() else pd.DataFrame(columns=["NOME", "ano", "vegetacao"])
     ja_coletados = set(historico["ano"].astype(int))
     ano_atual = date.today().year
     novos, aberto = procurar_anos_novos(ja_coletados, ano_atual)
+    if aberto and ja_coletados and not historico_usa_contornos_atuais():
+        # Os contornos mudaram: refaz a série toda, para não comparar anos medidos em áreas diferentes
+        novos = sorted(ja_coletados | set(novos))
+        historico = historico.iloc[:0]
     if not novos:
         situacao = "Histórico já está atualizado." if aberto else (
             "O MapBiomas está com o download dos mapas fechado (erro 403). "
@@ -153,7 +162,7 @@ def escrever_resumo(caminho, anos_novos):
     h = pd.read_csv(ARQ_HISTORICO)
     ultimo, primeiro = h["ano"].max(), h["ano"].min()
     atual = h[h["ano"] == ultimo].set_index("NOME")["vegetacao"]
-    linhas = [f"Novos anos do MapBiomas (coleção 10 m): {', '.join(map(str, anos_novos))}.", "",
+    linhas = [f"Anos do MapBiomas calculados agora (coleção 10 m): {', '.join(map(str, anos_novos))}.", "",
               f"Média dos bairros em {ultimo}: **{br(atual.mean(), '.1f')}%** de vegetação.", ""]
     if ultimo - 1 in set(h["ano"]):
         antes = h[h["ano"] == ultimo - 1].set_index("NOME")["vegetacao"]
@@ -196,6 +205,7 @@ def main():
                 "classes": MAPBIOMAS_VEGETACAO,
                 "anos": sorted(int(a) for a in pd.read_csv(ARQ_HISTORICO)["ano"].unique()),
                 "atualizado_em": hoje,
+                "contornos_de": fontes["contornos"]["coletado_em"],
             }
         ARQ_FONTES.write_text(json.dumps(fontes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

@@ -5,7 +5,7 @@ export const STATUS = {
   alerta: { nome: "Alerta", plural: "em alerta", faixa: "15% a 30%" },
   bom: { nome: "Bom", plural: "bons", faixa: "30% ou mais" },
 };
-const REGUA_MAX = 75; // a régua vai até 75%: o bairro mais arborizado tem 69,9%
+const REGUA_MAX = 75; // a régua vai até 75%: o bairro mais arborizado tem 69,5%
 
 export const pct = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
 const numero = (v) => Math.abs(Math.round(v * 10) / 10).toLocaleString("pt-BR");
@@ -14,7 +14,7 @@ const pontos = (v) => `${numero(v)} ${Math.abs(v) < 2 ? "ponto" : "pontos"}`;
 /** Mudança da vegetação no período, em pontos percentuais, ou null se o MapBiomas não mede o bairro. */
 export function mudanca(b) {
   const antes = b.vegetacao[0], depois = b.vegetacao.at(-1);
-  // Menos de 1% nos dois anos: o bairro inteiro foi classificado como área urbanizada
+  // Menos de 1% nos dois anos: quase todo o bairro foi classificado como área urbanizada
   return Math.max(antes, depois) < 1 ? null : Math.round((depois - antes) * 10) / 10;
 }
 
@@ -22,7 +22,7 @@ export function mudanca(b) {
 export function textoMudanca(b) {
   const v = mudanca(b);
   if (v === null) return "sem medição";
-  // Menos de meio ponto fica dentro da margem de erro
+  // Critério do projeto: o MapBiomas não informa a margem de erro por bairro
   if (Math.abs(v) < 0.5) return "ficou estável";
   return `${v < 0 ? "encolheu" : "cresceu"} ${pontos(v)}`;
 }
@@ -37,7 +37,7 @@ const botaoCompartilhar = `<button type="button" class="compartilhar" aria-label
 export function textoFicha(b, { meta, anos, total, linkSugerir }) {
   const dif = b.cobertura - meta;
   const tempo = mudanca(b) === null
-    ? "Sem histórico: o MapBiomas classifica o bairro inteiro como área urbanizada."
+    ? "Sem histórico: o MapBiomas classifica quase todo o bairro como área urbanizada."
     : `De ${anos[0]} a ${anos.at(-1)}, a vegetação ${textoMudanca(b)}, segundo o MapBiomas.`;
   return `
     ${fechar("Fechar " + b.nome)}

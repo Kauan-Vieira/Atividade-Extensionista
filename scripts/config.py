@@ -18,6 +18,11 @@ ARQ_COPA_DETALHE = SITE / "img" / "copa-detalhe.webp"  # carregada só quando al
 ARQ_CAPA = SITE / "img" / "capa.jpg"
 ARQ_ICONE = SITE / "img" / "icone.png"
 
+# Contornos oficiais dos bairros, em WGS 84 (outSR=4326), o mesmo sistema dos mapas de satélite
+CONTORNOS_URL = ("https://geocuritiba.ippuc.org.br/server/rest/services/GeoCuritiba/"
+                 "Publico_GeoCuritiba_MapaCadastral/MapServer/2/query"
+                 "?where=1%3D1&outFields=nome,nm_regional&outSR=4326&geometryPrecision=6&f=geojson")
+
 # MapBiomas, coleção de 10 m (imagens Sentinel-2)
 MAPBIOMAS_BUCKET = "https://storage.googleapis.com/mapbiomas-public"
 MAPBIOMAS_PASTA = "initiatives/brasil/lulc_10m/collection4/coverage/brazil_coverage/"

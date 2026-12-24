@@ -45,7 +45,7 @@
   <section>
     <h2>O que as cores querem dizer</h2>
     <div>
-      <p>A meta vem da regra 3-30-300, uma diretriz internacional que recomenda pelo menos 30% de copa de árvores em cada bairro.</p>
+      <p>A meta vem da regra 3-30-300, uma diretriz internacional que recomenda pelo menos 30% de copa de árvores em cada bairro. O que comparamos com ela é a área que o satélite classifica como árvores, uma aproximação da copa.</p>
       <ul class="cores">
         <li style="--cor:var(--critico)"><i></i><b>Crítico</b>: menos de 15% de árvores</li>
         <li style="--cor:var(--alerta)"><i></i><b>Alerta</b>: de 15% a 30%</li>
@@ -59,8 +59,8 @@
     <div>
       <ul>
         <li><b>Árvores (mapa, ranking e status):</b> <a href="https://esa-worldcover.org/">ESA WorldCover</a> 2021, feito com imagens dos satélites Sentinel-1 e Sentinel-2, com 10 m de resolução. Contamos a parte da área de cada bairro classificada como árvores. O total da cidade e o das regionais levam em conta o tamanho dos bairros.</li>
-        <li><b>Vegetação de 2017 a 2025:</b> <a href="https://brasil.mapbiomas.org/">MapBiomas</a>, coleção de 10 m. Inclui árvores, campos, áreas úmidas, silvicultura e pastagens.</li>
-        <li><b>Contornos dos bairros:</b> IPPUC, via <a href="https://github.com/gustavokira/geo-curitiba">geo-curitiba</a>.</li>
+        <li><b>Vegetação de 2017 a 2025:</b> <a href="https://brasil.mapbiomas.org/">MapBiomas</a>, coleção de 10 m. Inclui árvores, campos, áreas úmidas, silvicultura, pastagens e áreas que misturam agricultura e pastagem.</li>
+        <li><b>Bairros e regionais:</b> <a href="https://geocuritiba.ippuc.org.br/">GeoCuritiba</a>, do IPPUC, com a divisão de regionais do Decreto 844/2018. O Campo Comprido fica em duas regionais: contamos o bairro inteiro na Portão, como faz o IPPUC, porque 83% da área dele está nela.</li>
         <li><b>Regra 3-30-300:</b> Konijnendijk, C. C. (2023). <cite lang="en">Evidence-based guidelines for greener, healthier, more resilient neighbourhoods: Introducing the 3–30–300 rule.</cite> Journal of Forestry Research, 34, 821–830.</li>
       </ul>
     </div>
@@ -70,10 +70,13 @@
     <h2>O que os dados não mostram</h2>
     <div>
       <ul>
-        <li>Árvores pequenas e isoladas podem não aparecer. Cada ponto da imagem cobre 10 m por 10 m e recebe o que predomina ali.</li>
+        <li>Os números são estimativas. No WorldCover, um ponto dominado por árvores conta inteiro, mesmo que a copa cubra só parte dele (a partir de 10%). No mundo todo, somando todas as classes, o mapa acerta <a href="https://pure.iiasa.ac.at/18983/1/WorldCover_PUM_V2.0.pdf">76,7% das vezes</a>. Bairros muito perto de 15% ou de 30% podem estar na faixa vizinha.</li>
+        <li>Árvores pequenas e isoladas podem não aparecer, porque cada ponto da imagem cobre 10 m por 10 m.</li>
         <li>O mapa de árvores é de 2021. Plantios e cortes mais recentes não entram nele.</li>
-        <li>As duas fontes medem coisas diferentes. O MapBiomas conta o verde dentro das áreas urbanizadas como cidade, então os números dele são menores. Use-os para ver a tendência do bairro.</li>
-        <li>Em 17 bairros o MapBiomas vê só área urbanizada, e por isso não há histórico.</li>
+        <li>As duas fontes medem coisas diferentes. O MapBiomas conta o verde dentro das áreas urbanizadas como cidade, mas inclui campos e pastagens. Por isso os números dele são menores na maioria dos bairros e maiores em alguns, como o Caximba. Use-os só para ver a tendência.</li>
+        <li>Tratamos como estável o bairro em que a vegetação mudou menos de meio ponto. É um critério nosso, não uma margem de erro oficial.</li>
+        <li>O histórico de 2017 a 2025 foi medido com contornos antigos, deslocados cerca de 70 m dos oficiais. Vamos refazer a conta quando o MapBiomas reabrir o download dos mapas.</li>
+        <li>Em 17 bairros o MapBiomas vê quase só área urbanizada, com menos de 1% de vegetação, e por isso não mostramos o histórico.</li>
       </ul>
     </div>
   </section>

@@ -6,7 +6,7 @@
       10
     ],
     "ano": 2021,
-    "calculado_em": "2026-10-30"
+    "calculado_em": "2026-12-24"
   },
   "historico_vegetacao": {
     "fonte": "MapBiomas, coleção de 10 m (coleção 4)",
@@ -36,5 +36,10 @@
       2025
     ],
     "atualizado_em": "2026-10-30"
+  },
+  "contornos": {
+    "fonte": "IPPUC, GeoCuritiba (bairros: Decreto 774/1975; regionais: Decreto 844/2018)",
+    "url": "https://geocuritiba.ippuc.org.br/server/rest/services/GeoCuritiba/Publico_GeoCuritiba_MapaCadastral/MapServer/2/query?where=1%3D1&outFields=nome,nm_regional&outSR=4326&geometryPrecision=6&f=geojson",
+    "coletado_em": "2026-12-24"
   }
 }
