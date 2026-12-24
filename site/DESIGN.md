@@ -2,7 +2,7 @@
 
 **Direção:** um atlas da cidade. O mapa é o protagonista, a página diz logo o que ele mostra e o resto fica quieto.
 
-**Situação:** identidade aprovada em 24/12/2026. Fases 0 a 3 prontas.
+**Situação:** identidade aprovada em 24/12/2026. Fases 0 a 4 prontas.
 
 ## Mapa
 Três camadas, todas servidas pelo próprio site:
@@ -14,6 +14,7 @@ Três camadas, todas servidas pelo próprio site:
 - **Busca, lista de destaques e link:** o mapa voa até o bairro. **Clique no mapa:** só destaca, sem mudar o zoom, porque a pessoa já está vendo o bairro.
 - **Comparação:** a ficha recebe um segundo bairro. O link é `#fanny-e-sao-joao`. Esc desfaz um passo por vez.
 - **Zoom:** botões, dois dedos ou Ctrl + rolagem. A rolagem comum sempre rola a página.
+- **Sugestão de plantio:** o formulário toma o lugar do painel e o mapa continua ao lado, para escolher o bairro. Links: `#sugerir` e `#sugerir-batel`.
 - **Link:** cada bairro tem o seu, como `#agua-verde`, e o botão voltar do navegador funciona.
 - **Fechar** (X ou Esc) volta para a cidade inteira.
 
@@ -26,6 +27,12 @@ Os mesmos contornos em quatro posições, com uma frase que diz o achado, calcul
 
 A cor é sempre a do status. Fora do mapa, as formas têm tamanho parecido, porque o que conta é a posição. A tabela no fim da página traz os mesmos dados para quem não usa o gráfico.
 
+## Formulário
+- Pede só o necessário: bairro, endereço e, se a pessoa quiser, o motivo. Nunca nome, telefone ou e-mail.
+- O erro aparece embaixo do campo, ao enviar, e some quando a pessoa corrige. O texto nunca se perde: nem com erro de envio, nem ao recarregar.
+- "Sugestão registrada" só aparece quando a planilha confirma. A confirmação repete o que foi gravado.
+- Diz que o projeto não faz o plantio e aponta a Central 156, o canal da prefeitura.
+
 ## Cores
 | Nome | Valor | Uso |
 |---|---|---|
@@ -36,6 +43,7 @@ A cor é sempre a do status. Fora do mapa, as formas têm tamanho parecido, porq
 | Ipê | `#DDA02B` | Alerta: de 15% a 30%; botão principal |
 | Mata | `#35A688` | Bom: 30% ou mais |
 | Copa | `#0D3B29` | Árvores no mapa |
+| Terra clara | `#FFC3AD` | Erros do formulário, só sobre o painel |
 
 Terra, ipê e mata foram conferidas em simulação de daltonismo. Ipê e mata têm contraste baixo com o fundo claro, então o status sempre aparece também em texto.
 

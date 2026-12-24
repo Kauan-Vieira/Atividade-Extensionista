@@ -16,3 +16,4 @@ jobs:
           cache: pip
       - run: pip install -r requirements-dev.txt
       - run: pytest -v
+      - run: node --test tests/planilha.test.mjs

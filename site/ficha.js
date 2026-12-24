@@ -5,7 +5,6 @@ export const STATUS = {
   alerta: { nome: "Alerta", plural: "em alerta", faixa: "15% a 30%" },
   bom: { nome: "Bom", plural: "bons", faixa: "30% ou mais" },
 };
-const FORMULARIO = "https://curitiba-verde.streamlit.app/sugestoes";
 const REGUA_MAX = 75; // a régua vai até 75%: o bairro mais arborizado tem 69,9%
 
 export const pct = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
@@ -35,7 +34,7 @@ const icone = (id) => `<svg class="icone" aria-hidden="true"><use href="#i-${id}
 const fechar = (rotulo) => `<button type="button" class="fechar" aria-label="${rotulo}">${icone("fechar")}</button>`;
 const botaoCompartilhar = `<button type="button" class="compartilhar" aria-label="Compartilhar" title="Compartilhar">${icone("elo")}</button>`;
 
-export function textoFicha(b, { meta, anos, total }) {
+export function textoFicha(b, { meta, anos, total, linkSugerir }) {
   const dif = b.cobertura - meta;
   const tempo = mudanca(b) === null
     ? "Sem histórico: o MapBiomas classifica o bairro inteiro como área urbanizada."
@@ -50,7 +49,7 @@ export function textoFicha(b, { meta, anos, total }) {
     <p>${b.posicao}º lugar entre os ${total} bairros</p>
     <p class="tempo">${tempo}</p>
     <div class="acoes">
-      <a class="acao" href="${FORMULARIO}">${icone("muda")}Sugerir plantio</a>
+      <a class="acao" href="${linkSugerir}">${icone("muda")}Sugerir plantio</a>
       <button type="button" class="comparar">${icone("comparar")}Comparar</button>
       ${botaoCompartilhar}
     </div>
@@ -64,7 +63,7 @@ export const textoEscolha = (b) => `
       ${icone("lupa")}
       <input id="busca-par" type="text" role="combobox" placeholder="Digite o nome ou toque no mapa" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" aria-controls="opcoes-par" aria-describedby="aviso-par">
       <button id="limpar-par" type="button" aria-label="Limpar" hidden>${icone("fechar")}</button>
-      <ul id="opcoes-par" role="listbox" aria-label="Bairros" hidden></ul>
+      <ul id="opcoes-par" class="opcoes" role="listbox" aria-label="Bairros" hidden></ul>
     </div>
     <p id="aviso-par" class="aviso" role="status"></p>
     <button type="button" class="cancelar">Cancelar comparação</button>`;

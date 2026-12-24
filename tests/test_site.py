@@ -53,3 +53,34 @@ def test_site_nao_depende_de_servidor_externo_para_o_mapa():
     codigo = "".join(a.read_text(encoding="utf-8") for a in [*SITE.glob("*.js"), *SITE.glob("*.css")])
     assert not re.search(r"(fetch|import|url)\(\s*[\"']?https?:", codigo)
     assert not re.search(r"<(script|link|img)[^>]+(src|href)=\"https?:", (SITE / "index.html").read_text(encoding="utf-8"))
+
+
+def test_limites_do_formulario_sao_os_mesmos_do_script_da_planilha():
+    pagina = (SITE / "index.html").read_text(encoding="utf-8")
+    script = (SITE.parent / "planilha" / "Codigo.gs").read_text(encoding="utf-8")
+    for campo in ("endereco", "motivo"):
+        no_site = re.search(rf'id="{campo}"[^>]*maxlength="(\d+)"', pagina).group(1)
+        no_script = re.search(rf"TAMANHO_MAXIMO = .*{campo}: (\d+)", script).group(1)
+        assert no_site == no_script
+
+
+def test_cabecalho_do_script_e_igual_ao_do_app():
+    from src.planilha import CABECALHO
+
+    script = (SITE.parent / "planilha" / "Codigo.gs").read_text(encoding="utf-8")
+    assert json.loads(re.search(r"CABECALHO = (\[.*?\])", script).group(1)) == CABECALHO
+
+
+def test_endereco_de_envio_esta_vazio_ou_e_um_script_do_google():
+    # Colar o link da planilha ou o de teste (/dev) no lugar errado quebraria o envio
+    endereco = re.search(r'export const ENVIO = "(.*)";', (SITE / "envio.js").read_text(encoding="utf-8")).group(1)
+    assert endereco == "" or re.fullmatch(r"https://script\.google\.com/macros/s/[\w-]+/exec", endereco)
+
+
+def test_pagina_sobre_usa_os_numeros_dos_dados():
+    dados = json.loads(texto_dados())
+    pagina = (SITE / "sobre.html").read_text(encoding="utf-8")
+    anos = dados["anos_vegetacao"]
+    sem_medicao = sum(max(b["vegetacao"][0], b["vegetacao"][-1]) < 1 for b in dados["bairros"])
+    assert f"de {anos[0]} a {anos[-1]}" in pagina
+    assert f"Em {sem_medicao} bairros" in pagina

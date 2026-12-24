@@ -2,6 +2,7 @@
 import { criarBusca } from "./busca.js";
 import { criarZoom } from "./zoom.js";
 import { STATUS, mudanca, pct, regua, textoComparacao, textoEscolha, textoFicha, textoMudanca } from "./ficha.js";
+import { criarFormulario } from "./sugestao.js";
 import { achado, dispor } from "./vistas.js";
 
 const $ = (id) => document.getElementById(id);
@@ -11,7 +12,7 @@ const estreita = matchMedia("(max-width: 860px)");
 const calmo = matchMedia("(prefers-reduced-motion: reduce)");
 const TITULO = document.title;
 
-const palco = $("palco"), ficha = $("ficha"), destaques = $("destaques"), legenda = $("legenda");
+const palco = $("palco"), ficha = $("ficha"), destaques = $("destaques"), legenda = $("legenda"), sugerir = $("plantio");
 
 function iniciar({ largura, altura, meta, anos_vegetacao: anos, cobertura_cidade: cidadeToda, regionais, bairros }) {
   const contexto = { bairros, regionais, meta, anos, cidade: cidadeToda, total: bairros.length };
@@ -55,6 +56,7 @@ function iniciar({ largura, altura, meta, anos_vegetacao: anos, cobertura_cidade
   let atual = -1;          // bairro escolhido
   let par = -1;            // segundo bairro, na comparação
   let esperandoPar = false; // a pessoa pediu para comparar e ainda não escolheu o segundo
+  let sugerindo = false;   // o painel mostra o formulário de plantio
   let vista = "mapa";
   let pontos = null;       // posição dos bairros fora do mapa
 
@@ -128,37 +130,63 @@ function iniciar({ largura, altura, meta, anos_vegetacao: anos, cobertura_cidade
     aoEscolher: (i) => escolher(i, { voar: true }),
   });
 
-  const linkDe = (i, j) => (i < 0 ? "" : "#" + apelidos[i] + (j < 0 ? "" : "-e-" + apelidos[j]));
+  const linkDe = (i, j = -1) => (i < 0 ? "" : "#" + apelidos[i] + (j < 0 ? "" : "-e-" + apelidos[j]));
+  const linkSugerir = (i) => "#sugerir" + (i < 0 ? "" : "-" + apelidos[i]);
 
-  /** Mostra um bairro, dois lado a lado (`com`) ou nenhum (-1). `voar` aproxima o mapa até eles. */
-  function escolher(i, { com = -1, voar = false, guardar = true } = {}) {
-    const mudou = i !== atual || com !== par;
+  const formulario = criarFormulario({ lugar: sugerir, itens, aoEscolher: (i) => escolher(i, { plantio: true, voar: true }) });
+
+  /**
+   * Mostra um bairro, dois lado a lado (`com`) ou nenhum (-1). `voar` aproxima o mapa até eles.
+   * Com `plantio`, o bairro vai para o formulário de sugestão em vez da ficha.
+   */
+  function escolher(i, { com = -1, plantio = false, voar = false, guardar = true } = {}) {
+    const abrindo = plantio && !sugerindo;
+    const mudou = i !== atual || com !== par || plantio !== sugerindo;
     const b = bairros[i], outro = bairros[com];
     atual = b ? i : -1;
     par = b && outro ? com : -1;
     esperandoPar = false;
+    sugerindo = plantio;
+
+    if (sugerindo) verComo("mapa");
+    $("painel").hidden = $("vistas").hidden = sugerindo;
+    sugerir.hidden = !sugerindo;
+    $("achado").textContent = sugerindo ? "Toque no mapa para escolher o bairro do plantio." : achado(vista, contexto);
+    document.querySelectorAll("nav a").forEach((a) => {
+      if (a.hash === (sugerindo ? "#sugerir" : "#mapa")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
 
     formas.forEach((f, n) => f.classList.toggle("atual", n === atual || n === par));
     divisas.classList.toggle("focado", !!b);
-    document.body.classList.toggle("com-ficha", !!b);
-    ficha.hidden = !b;
-    destaques.hidden = !!b;
+    document.body.classList.toggle("com-ficha", !!b && !sugerindo);
+    ficha.hidden = !b || sugerindo;
+    destaques.hidden = !!b || sugerindo;
     busca.mostrar(atual);
-    document.title = !b ? TITULO : outro ? `${b.nome} e ${outro.nome} | ${TITULO}` : `${b.nome}: ${pct(b.cobertura)} de árvores | ${TITULO}`;
-    if (guardar && mudou) history.pushState(null, "", linkDe(atual, par) || location.pathname + location.search);
+    document.title = sugerindo ? `Sugerir plantio${b ? " em " + b.nome : ""} | ${TITULO}` : !b ? TITULO : outro ? `${b.nome} e ${outro.nome} | ${TITULO}` : `${b.nome}: ${pct(b.cobertura)} de árvores | ${TITULO}`;
+    if (guardar && mudou) {
+      // Trocar o bairro dentro do formulário não enche o botão voltar
+      const link = sugerindo ? linkSugerir(atual) : linkDe(atual, par) || location.pathname + location.search;
+      history[sugerindo && !abrindo ? "replaceState" : "pushState"](null, "", link);
+    }
+    if (sugerindo) {
+      $("voltar").href = linkDe(atual) || "#mapa";
+      $("voltar").querySelector("span").textContent = b ? `Voltar para ${b.nome}` : "Voltar ao mapa";
+      formulario.mostrar(atual, abrindo);
+    }
     if (!b) return zoom.inteiro();
 
     // Desenha a divisa dos escolhidos por cima das vizinhas
     divisas.append(...[atual, par].filter((n) => n >= 0).map((n) => formas[n]));
-    ficha.innerHTML = outro ? textoComparacao(b, outro, contexto) : textoFicha(b, contexto);
+    if (voar && vista === "mapa") zoom.enquadrar(unir([atual, par].filter((n) => n >= 0).map(caixaNaTela)));
+    if (sugerindo) return;
+
+    ficha.innerHTML = outro ? textoComparacao(b, outro, contexto) : textoFicha(b, { ...contexto, linkSugerir: linkSugerir(atual) });
     ficha.querySelector(".fechar").onclick = () => (outro ? escolher(i) : escolher(-1));
     ficha.querySelector(".compartilhar").onclick = () => compartilhar(b, outro, linkDe(atual, par));
     if (outro) ficha.querySelector(".encerrar").onclick = () => { escolher(i); focarFicha(); };
     else ficha.querySelector(".comparar").onclick = pedirPar;
 
-    const area = unir([atual, par].filter((n) => n >= 0).map(caixaNaTela));
-    if (voar && vista === "mapa") zoom.enquadrar(area);
-    if (estreita.matches) mostrarAcimaDaGaveta(area);
+    if (estreita.matches) mostrarAcimaDaGaveta(unir([atual, par].filter((n) => n >= 0).map(caixaNaTela)));
   }
 
   const focarFicha = () => ficha.querySelector("h2").focus({ preventScroll: true });
@@ -181,8 +209,14 @@ function iniciar({ largura, altura, meta, anos_vegetacao: anos, cobertura_cidade
     $("busca-par").focus({ preventScroll: true });
   }
 
-  /** Clique ou toque num bairro: completa a comparação, se houver uma, ou troca o escolhido. */
+  /** Clique ou toque num bairro: preenche o formulário, completa a comparação ou troca o escolhido. */
   function tocar(i) {
+    if (sugerindo) {
+      escolher(i, { plantio: true });
+      // No celular o campo fica acima do mapa: sobe para mostrar que o bairro entrou
+      if (estreita.matches) $("bairro-plantio").scrollIntoView({ block: "center", behavior: calmo.matches ? "auto" : "smooth" });
+      return;
+    }
     if ((esperandoPar || par >= 0) && i !== atual) escolher(atual, { com: i });
     else if (!esperandoPar && par < 0) escolher(i);
   }
@@ -218,17 +252,26 @@ function iniciar({ largura, altura, meta, anos_vegetacao: anos, cobertura_cidade
     scrollBy({ top: (topo + base - livre) / 2, behavior: calmo.matches ? "auto" : "smooth" });
   }
 
-  // --- Link de cada bairro (#batel) e de cada comparação (#batel-e-fanny) ---
-  function abrirDoLink() {
+  // --- Links: bairro (#batel), comparação (#batel-e-fanny) e plantio (#sugerir, #sugerir-batel) ---
+  function abrirDoLink(evento) {
     let pedido = "";
     try { pedido = apelido(decodeURIComponent(location.hash.slice(1))); } catch { /* link malformado */ }
+    const plantio = /^sugerir(-|$)/.test(pedido), trocouPainel = plantio !== sugerindo;
+    if (plantio) pedido = pedido.slice(8);
+    if (pedido === "mapa") pedido = "";
     let i = apelidos.indexOf(pedido), j = -1;
     if (i < 0 && pedido.includes("-e-")) [i, j] = pedido.split("-e-").map((p) => apelidos.indexOf(p));
     if (j === i) j = -1;
-    if (i !== atual || j !== par) escolher(i, { com: j, voar: true, guardar: false });
-    if (pedido && i < 0) $("busca-aviso").textContent = "O bairro deste link não existe. Procure pelo nome.";
+    if (plantio) j = -1;
+    if (evento && trocouPainel) scrollTo(0, 0);
+    if (i !== atual || j !== par || trocouPainel) escolher(i, { com: j, plantio, voar: true, guardar: false });
+    if (evento && trocouPainel) {
+      if (plantio) formulario.focar();
+      else if (i >= 0) focarFicha();
+    }
+    if (pedido && i < 0 && !plantio) $("busca-aviso").textContent = "O bairro deste link não existe. Procure pelo nome.";
     // Links da tabela, lá embaixo, trazem a pessoa de volta ao mapa
-    if (i >= 0 && !estreita.matches && palco.getBoundingClientRect().bottom < innerHeight / 2) {
+    if (i >= 0 && !plantio && !estreita.matches && palco.getBoundingClientRect().bottom < innerHeight / 2) {
       scrollTo({ top: 0, behavior: calmo.matches ? "auto" : "smooth" });
     }
   }
@@ -238,7 +281,7 @@ function iniciar({ largura, altura, meta, anos_vegetacao: anos, cobertura_cidade
 
   // Esc desfaz um passo por vez: a escolha do par, a comparação, o bairro
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || atual < 0) return;
+    if (e.key !== "Escape" || atual < 0 || sugerindo) return;
     if (esperandoPar || par >= 0) {
       escolher(atual);
       focarFicha();

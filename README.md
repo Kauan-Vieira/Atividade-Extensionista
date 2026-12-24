@@ -78,11 +78,27 @@ Sem esta configuração o app funciona normalmente, mas o formulário avisa que 
 
 O arquivo `secrets.toml` está no `.gitignore`: **nunca** envie as credenciais para o GitHub.
 
+### 🌱 Ligando o formulário do site à planilha
+
+O site novo não guarda senha nenhuma. Quem grava é um script do Google (Apps Script) que fica dentro da planilha. Pode ser a mesma planilha do app: as sugestões ficam juntas, na primeira aba.
+
+1. Abra a planilha e vá em **Extensões > Apps Script**.
+2. Apague o que estiver no editor, cole todo o conteúdo de `planilha/Codigo.gs` e salve.
+3. Clique em **Implantar > Nova implantação** e escolha o tipo **App da Web**.
+4. Em **Executar como**, deixe **Eu**. Em **Quem pode acessar**, escolha **Qualquer pessoa**. Clique em **Implantar**.
+5. Autorize o acesso. O Google avisa que o app não foi verificado, porque o script é seu: **Avançado > Acessar o projeto**.
+6. Copie o **URL do app da Web**, que termina em `/exec`. Ao abrir no navegador, ele responde que o script está no ar.
+7. Cole o endereço em `ENVIO`, no arquivo `site/envio.js`.
+8. Envie uma sugestão de teste pelo site e confira a linha na planilha.
+
+O endereço é público e serve só para enviar: ninguém lê a planilha por ele. Se mudar o script depois, use **Implantar > Gerenciar implantações > Editar > Nova versão**, para o endereço continuar o mesmo.
+
 ### 🧪 Rodando os testes
 
 ```Bash
 pip install -r requirements-dev.txt
 pytest
+node --test tests/planilha.test.mjs   # script da planilha (precisa do Node.js)
 ```
 Os testes também rodam automaticamente no GitHub Actions a cada push e pull request.
 
@@ -103,13 +119,16 @@ Os testes também rodam automaticamente no GitHub Actions a cada push e pull req
 │       ├── fontes.json                # Fonte e data de cada cálculo
 │       └── bairros_curitiba.geojson   # Contorno dos bairros (IPPUC)
 ├── site/                      # Site novo, em construção (HTML, CSS e JS)
-│   ├── index.html, estilo.css
+│   ├── index.html, sobre.html, estilo.css
 │   ├── app.js                 # Liga as partes: desenho, escolha de bairro, links
 │   ├── vistas.js              # Ranking, regionais e mudança desde 2017
 │   ├── ficha.js               # Textos da ficha e da comparação
+│   ├── sugestao.js            # Formulário de plantio: erros, envio e confirmação
+│   ├── envio.js               # Endereço do script da planilha
 │   ├── busca.js, zoom.js      # Campo de busca e zoom do mapa
 │   ├── dados.json, copa*.webp # Gerados por scripts/gerar_site.py
 │   └── DESIGN.md              # Identidade visual e decisões de design
+├── planilha/Codigo.gs         # Script do Google que grava as sugestões do site
 ├── scripts/coletar_cobertura.py  # Coleta dos dados de satélite
 ├── scripts/gerar_site.py      # Prepara os dados do site
 ├── tests/                     # Testes automáticos (pytest + AppTest do Streamlit)

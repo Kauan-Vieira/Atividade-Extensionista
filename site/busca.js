@@ -94,5 +94,9 @@ export function criarBusca({ campo, lista, limpar, aviso, itens, aoEscolher, exc
   limpar.onclick = () => { confirmar(-1); campo.focus({ preventScroll: true }); };
 
   campo.disabled = false;
-  return { mostrar };
+  return {
+    mostrar,
+    /** Índice do bairro com exatamente o nome digitado, ou -1. */
+    exato: () => chaves.indexOf(simples(campo.value)),
+  };
 }

@@ -23,6 +23,8 @@
   --bom: #35a688;      /* mata */
   --copa: #0d3b29;     /* copa das árvores */
 
+  --erro: #ffc3ad;     /* terra clara: só sobre o painel */
+
   --raio: 10px;
   --suave: cubic-bezier(.2, .8, .2, 1);
 }
@@ -54,7 +56,7 @@ label { display: block; margin-bottom: 6px; font-weight: 600; }
 .busca input { width: 100%; height: 48px; padding: 0 48px; border: 0; border-radius: var(--raio); background: #f7f8f5; color: inherit; font: inherit; text-overflow: ellipsis; }
 .busca input::placeholder { color: #55625b; opacity: 1; }
 .busca button { position: absolute; right: 2px; top: 2px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; }
-#opcoes, #opcoes-par { position: absolute; z-index: 4; inset: calc(100% + 6px) 0 auto; max-height: min(320px, 45svh); margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; list-style: none; border-radius: var(--raio); background: #f7f8f5; box-shadow: 0 10px 32px rgb(0 0 0 / .32); }
+.opcoes { position: absolute; z-index: 4; inset: calc(100% + 6px) 0 auto; max-height: min(320px, 45svh); margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; list-style: none; border-radius: var(--raio); background: #f7f8f5; box-shadow: 0 10px 32px rgb(0 0 0 / .32); }
 [role=listbox] li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
 [role=listbox] li:hover { background: #e9ede8; }
 [role=listbox] li[aria-selected=true] { background: #d5e3da; }
@@ -99,7 +101,7 @@ label { display: block; margin-bottom: 6px; font-weight: 600; }
 .acoes .compartilhar { padding: 8px 12px; }
 .cancelar { min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 #ficha .escolha { margin-top: 16px; }
-.para-cima #opcoes-par { inset: auto 0 calc(100% + 6px); max-height: min(240px, 35svh); }
+.para-cima .opcoes { inset: auto 0 calc(100% + 6px); max-height: min(240px, 35svh); }
 #ficha h2 + .situacao { margin-top: 6px; line-height: 1.35; }
 .par { margin: 0; padding: 0; list-style: none; }
 .par li { margin-top: 18px; }
@@ -109,6 +111,40 @@ label { display: block; margin-bottom: 6px; font-weight: 600; }
 .par .regua b::after { content: none; }
 #ficha .par .tempo { margin: 0; }
 .fechar { display: none; }
+
+/* --- Sugestão de plantio: toma o lugar do painel --- */
+.sugerir form > :not(h1), #registrada > :not(h1), .oficial, .recado { max-width: 420px; }
+.sugerir:not([hidden]) ~ .mapa .achado { min-height: 0; }
+.voltar { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: -8px 0 8px; color: var(--sobre-araucaria-suave); text-decoration: none; }
+.voltar:hover { color: var(--sobre-araucaria); text-decoration: underline; }
+.voltar .icone { width: 20px; height: 20px; }
+.sugerir h1 { margin-bottom: 8px; }
+.sugerir label small { font-size: inherit; font-weight: 400; color: var(--sobre-araucaria-suave); }
+.campo { display: block; width: 100%; min-height: 48px; padding: 11px 14px; border: 0; border-radius: var(--raio); background: #f7f8f5; color: #17201c; font: inherit; }
+textarea.campo { min-height: 96px; resize: vertical; field-sizing: content; max-height: 40svh; }
+.campo:read-only { opacity: .7; }
+.sugerir [aria-invalid=true] { box-shadow: 0 0 0 3px var(--erro); }
+.erro { min-height: 24px; margin: 5px 0 8px; font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--erro); }
+.falha:empty { min-height: 0; margin: 0; }
+.ajuda { margin: 5px 0 0; font-size: 14px; color: var(--sobre-araucaria-suave); }
+.ajuda:empty { display: none; }
+.sugerir .acao { margin-top: 16px; border: 0; font: inherit; font-weight: 650; cursor: pointer; }
+.acao[aria-disabled=true] { opacity: .75; cursor: progress; }
+.oficial { margin: 24px 0 0; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / .18); font-size: 15px; color: var(--sobre-araucaria-suave); }
+.oficial a, .recado a { color: var(--sobre-araucaria); }
+.recado { margin: 0 0 20px; padding: 12px 14px; border-radius: var(--raio); background: rgb(255 255 255 / .1); font-size: 15px; }
+#registrada dl { margin: 0; }
+#registrada dl div { padding: 10px 0; border-top: 1px solid rgb(255 255 255 / .18); }
+#registrada dt { font-size: 14px; color: var(--sobre-araucaria-suave); }
+#registrada dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+#registrada h1:focus-visible, .sugerir h1:focus-visible { outline: none; } /* foco levado pela página, não pela pessoa */
+/* A muda se desenha de baixo para cima */
+.broto { display: block; width: 72px; height: 72px; margin: 0 0 12px -9px; color: var(--alerta); stroke-width: 1.4; }
+.broto path { stroke-dasharray: 1; animation: desenha .4s var(--suave) backwards; }
+.broto path:nth-child(2) { animation-delay: .2s; }
+.broto path:nth-child(3) { animation-delay: .4s; }
+.broto path:nth-child(4) { animation-delay: .5s; }
+@keyframes desenha { from { stroke-dashoffset: 1; opacity: 0; } }
 @keyframes cresce { from { transform: scaleX(0); } }
 
 .mapa { position: relative; grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; padding: clamp(16px, 3vh, 32px) max(3vw, 16px) 16px; }
@@ -125,8 +161,9 @@ label { display: block; margin-bottom: 6px; font-weight: 600; }
 .palco.ampliado { touch-action: none; }
 .palco.ampliado .divisas path { cursor: grab; }
 .palco.arrastando .divisas path { cursor: grabbing; }
-/* Presos ao pé da tela enquanto o mapa estiver à vista */
-.controles { position: sticky; z-index: 1; bottom: 24px; align-self: flex-end; margin: -164px 0 24px; display: grid; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--calcario); overflow: clip; }
+/* Presos ao pé da tela enquanto o mapa estiver à vista; o trilho não os deixa subir para o painel */
+.trilho { position: absolute; z-index: 1; inset: 0 max(3vw, 16px) 40px; display: flex; justify-content: flex-end; align-items: flex-end; pointer-events: none; }
+.controles { position: sticky; bottom: 24px; pointer-events: auto; display: grid; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--calcario); overflow: clip; }
 .controles button { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .controles button + button { border-top: 1px solid var(--linha); }
 .controles button:hover:not([aria-disabled=true]) { background: var(--linha); }
@@ -151,7 +188,7 @@ label { display: block; margin-bottom: 6px; font-weight: 600; }
 /* Fora do mapa as formas podem se cobrir: só o chão desenha o contorno, na ordem certa */
 .fora-do-mapa .divisas path:not(.atual) { stroke-opacity: 0; transition: transform .9s cubic-bezier(.5, 0, .1, 1) calc(var(--ordem, 0) * 7ms), fill-opacity .25s; }
 .fora-do-mapa .sem-onda .divisas path:not(.atual) { transition: none; }
-.fora-do-mapa .notas, .fora-do-mapa ~ .controles { display: none; }
+.fora-do-mapa .notas, .fora-do-mapa ~ .trilho { display: none; }
 .divisas path { fill: var(--calcario); fill-opacity: 0; stroke: var(--calcario); stroke-width: calc(1.5px / var(--zoom)); vector-effect: non-scaling-stroke; cursor: pointer; }
 .divisas.focado path { fill-opacity: .68; }
 .divisas path:hover { fill-opacity: 0; }
@@ -192,6 +229,19 @@ th, td { padding: 9px 16px 9px 0; border-bottom: 1px solid var(--linha); text-al
 th { font-size: 14px; font-weight: 600; color: var(--basalto-suave); }
 td i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 3px; background: var(--cor); }
 
+/* --- Sobre --- */
+.sobre { display: block; max-width: 1100px; min-height: 0; padding: clamp(24px, 6vh, 64px) max(3vw, 16px); background: none; }
+.sobre section { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0 32px; padding: 24px 0; border-top: 1px solid var(--linha); }
+.sobre h1 { margin-bottom: 32px; }
+.sobre h2 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700; font-stretch: 108%; }
+.sobre section > div { max-width: 68ch; }
+.sobre section > div > :first-child { margin-top: 0; }
+.sobre section > div > :last-child { margin-bottom: 0; }
+.sobre ul { padding-left: 18px; }
+.sobre li + li { margin-top: 8px; }
+.sobre .cores { padding: 0; list-style: none; }
+.cores i { display: inline-block; width: 16px; height: 16px; margin-right: 10px; border-radius: 4px; background: var(--cor); vertical-align: -2px; }
+
 footer { padding: 24px max(3vw, 16px) 32px; border-top: 1px solid var(--linha); color: var(--basalto-suave); font-size: 14px; }
 footer p { margin: 0 0 8px; max-width: 100ch; }
 
@@ -200,12 +250,16 @@ footer p { margin: 0 0 8px; max-width: 100ch; }
   main { display: block; background: none; }
   .painel, .destaques { background: var(--araucaria); }
   .painel { padding-bottom: 24px; }
-  .busca, .aviso { max-width: none; }
+  .busca, .aviso, .sugerir form > :not(h1), #registrada > :not(h1), .oficial, .recado { max-width: none; }
+  .trilho { top: 230px; }
+  .sugerir .acao { width: 100%; }
   .destaques { padding-top: 24px; }
   .destaques ol { max-width: none; }
+  .sobre section { display: block; }
+  .sobre h2 { margin-bottom: 8px; }
   .palco.fora-do-mapa { min-height: 620px; }
   .legenda { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 6px 28px; }
-  .legenda li { align-items: baseline; flex-wrap: wrap; gap: 0 6px; line-height: 1.35; }
+  .legenda li { align-items: baseline; align-content: start; flex-wrap: wrap; gap: 0 6px; line-height: 1.35; }
   .legenda span { flex-basis: 100%; padding-left: 22px; }
   .legenda i { align-self: center; }
   .achado { min-height: 4.5em; margin: 10px 0; text-align: left; align-self: start; }
