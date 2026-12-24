@@ -81,3 +81,13 @@ def test_erro_do_servidor_continua_sendo_falha(mapbiomas, monkeypatch):
     monkeypatch.setattr(coleta, "urlopen", sem_rede)
     with pytest.raises(URLError):
         atualizar()
+
+
+def test_validar_ano_recusa_bairro_faltando_e_salto_absurdo():
+    anterior = pd.Series([20.0] * 75, index=[f"B{i}" for i in range(75)])
+    assert coleta.validar_ano(anterior, anterior) == []
+    assert coleta.validar_ano(anterior.iloc[:74])  # faltou um bairro
+    salto = anterior.copy()
+    salto["B0"] = 90.0
+    assert any("variação" in p for p in coleta.validar_ano(salto, anterior))
+    assert any("fora do intervalo" in p for p in coleta.validar_ano(anterior.replace(20.0, 120.0)))

@@ -3,7 +3,7 @@
 Uso:
     python scripts/gerar_site.py          # site/dados.json: contornos, cobertura e histórico
     python scripts/gerar_site.py --copa   # também refaz as imagens da copa das árvores vista
-                                          # do satélite (precisa das bibliotecas de requirements-coleta.txt)
+                                          # do satélite (precisa das bibliotecas de requirements.txt)
 """
 import argparse
 import json

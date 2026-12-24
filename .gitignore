@@ -2,5 +2,5 @@
 __pycache__/
 .pytest_cache/
 
-# Credenciais da planilha: nunca versionar
+# Credenciais usadas pela primeira versão do projeto: nunca versionar
 .streamlit/secrets.toml

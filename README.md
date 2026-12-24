@@ -61,7 +61,7 @@ Um bairro é classificado como crítico abaixo de 15% de cobertura, em alerta en
 
 Os números têm limites. Cada ponto da imagem cobre 10 m por 10 m, então árvores pequenas e isoladas podem não aparecer, e plantios ou cortes posteriores a 2021 não entram na cobertura. As duas fontes também medem coisas diferentes: o MapBiomas inclui campos, áreas úmidas, silvicultura e pastagens, e serve para acompanhar a tendência, não para comparar com o WorldCover.
 
-As classes usadas e a data de cada cálculo estão em `src/Dados-Bairros/fontes.json`.
+As classes usadas e a data de cada cálculo estão em `dados/fontes.json`.
 
 ### Atualização
 
@@ -72,7 +72,7 @@ O download dos mapas do MapBiomas está suspenso, e a coleta não encontra os ar
 Para refazer os cálculos manualmente:
 
 ```bash
-pip install -r requirements-coleta.txt
+pip install -r requirements.txt
 python scripts/coletar_cobertura.py                # anos novos do MapBiomas
 python scripts/coletar_cobertura.py --worldcover   # inclui a cobertura de árvores
 python scripts/gerar_site.py                       # atualiza site/dados.json
@@ -92,18 +92,16 @@ python scripts/preparar_publicacao.py https://endereco-do-site/ pasta-de-saida
 
 ```
 site/            Site publicado
+dados/           Cobertura, histórico e contornos dos bairros
 scripts/         Coleta dos dados, geração dos arquivos do site e publicação
-src/             Dados dos bairros e módulos usados pelo app em Streamlit
 planilha/        Apps Script que recebe as sugestões
 tests/           Testes automatizados
-docs/            Guias de configuração
-app.py, paginas/ Primeira versão, em Streamlit
+docs/            Guia de configuração do formulário
 ```
 
 Documentação complementar:
 
 - [Configurar o formulário de sugestões](docs/formulario.md)
-- [Executar a primeira versão, em Streamlit](docs/streamlit.md)
 - [Decisões de design do site](site/DESIGN.md)
 
 ## Autor

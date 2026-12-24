@@ -17,7 +17,7 @@ from urllib.request import Request, urlopen
 
 import pandas as pd
 
-PASTA_DADOS = Path(__file__).resolve().parent.parent / "src" / "Dados-Bairros"
+PASTA_DADOS = Path(__file__).resolve().parent.parent / "dados"
 ARQ_BAIRROS = PASTA_DADOS / "bairros_curitiba.csv"
 ARQ_HISTORICO = PASTA_DADOS / "historico_vegetacao.csv"
 ARQ_CONTORNOS = PASTA_DADOS / "bairros_curitiba.geojson"

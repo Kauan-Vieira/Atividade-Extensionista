@@ -1,9 +1,14 @@
 import json
 import re
 
-from scripts.gerar_site import ARQ_COPA, ARQ_COPA_DETALHE, ARQ_DADOS, cobertura_total, nome_legivel, texto_dados
+import pandas as pd
+import pytest
+
+from scripts.coletar_cobertura import ARQ_BAIRROS
+from scripts.gerar_site import (
+    ARQ_COPA, ARQ_COPA_DETALHE, ARQ_DADOS, cobertura_total, definir_status, nome_legivel, texto_dados,
+)
 from scripts.preparar_publicacao import preparar
-from src.dados import carregar_bairros
 
 SITE = ARQ_DADOS.parent
 
@@ -13,12 +18,18 @@ def test_dados_do_site_estao_em_dia_com_os_csv():
     assert ARQ_DADOS.read_text(encoding="utf-8") == texto_dados()
 
 
-def test_site_tem_os_mesmos_bairros_e_status_do_app():
-    chave = {"critico": "Crítico", "alerta": "Alerta", "bom": "Bom"}
-    site = {b["nome"]: (b["cobertura"], chave[b["status"]]) for b in json.loads(texto_dados())["bairros"]}
-    app = {nome_legivel(b.NOME): (b.cobertura_arborea, b.Status) for b in carregar_bairros().itertuples()}
+def test_site_tem_os_75_bairros_com_a_cobertura_do_csv():
+    site = {b["nome"]: b["cobertura"] for b in json.loads(texto_dados())["bairros"]}
+    csv = pd.read_csv(ARQ_BAIRROS).set_index("NOME")["cobertura_arborea"]
     assert len(site) == 75
-    assert site == app
+    assert site == {nome_legivel(nome): valor for nome, valor in csv.items()}
+
+
+@pytest.mark.parametrize("cobertura, status", [
+    (0, "critico"), (14.9, "critico"), (15, "alerta"), (29.9, "alerta"), (30, "bom"), (100, "bom"),
+])
+def test_faixas_de_status(cobertura, status):
+    assert definir_status(cobertura) == status
 
 
 def test_titulo_do_site_usa_o_numero_certo_de_bairros_abaixo_da_meta():
@@ -65,11 +76,10 @@ def test_limites_do_formulario_sao_os_mesmos_do_script_da_planilha():
         assert no_site == no_script
 
 
-def test_cabecalho_do_script_e_igual_ao_do_app():
-    from src.planilha import CABECALHO
-
+def test_script_grava_as_colunas_que_a_planilha_ja_tem():
+    # Mudar a ordem misturaria as sugestões novas com as antigas
     script = (SITE.parent / "planilha" / "Codigo.gs").read_text(encoding="utf-8")
-    assert json.loads(re.search(r"CABECALHO = (\[.*?\])", script).group(1)) == CABECALHO
+    assert json.loads(re.search(r"CABECALHO = (\[.*?\])", script).group(1)) == ["Data e hora", "Bairro", "Endereço", "Motivo"]
 
 
 def test_endereco_de_envio_esta_vazio_ou_e_um_script_do_google():

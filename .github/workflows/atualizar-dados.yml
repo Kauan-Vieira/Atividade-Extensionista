@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements-coleta.txt -r requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
       - run: playwright install --with-deps chromium
 
       - name: Coletar anos novos do MapBiomas
@@ -39,7 +39,7 @@ jobs:
         with:
           branch: dados/atualizacao-mapbiomas
           add-paths: |
-            src/Dados-Bairros/
+            dados/
             site/dados.json
           commit-message: Atualiza a vegetação dos bairros com dados novos do MapBiomas
           title: Atualiza a vegetação dos bairros com dados novos do MapBiomas
