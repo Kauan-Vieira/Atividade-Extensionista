@@ -41,6 +41,6 @@ jobs:
           add-paths: |
             dados/
             site/dados.json
-          commit-message: Atualiza a vegetação dos bairros com dados novos do MapBiomas
+          commit-message: "data: atualiza a vegetação dos bairros"
           title: Atualiza a vegetação dos bairros com dados novos do MapBiomas
           body-path: resumo.md

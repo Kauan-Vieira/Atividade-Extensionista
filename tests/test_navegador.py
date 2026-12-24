@@ -82,7 +82,7 @@ def test_busca_pelo_teclado_abre_a_ficha_e_muda_o_link(abrir):
     p.keyboard.press("Enter")
     expect(p.locator("#ficha h2")).to_have_text("Água Verde")
     assert p.url.endswith("#agua-verde")
-    expect(p.locator("#anuncio")).to_contain_text("Água Verde: 13,6% da área coberta por árvores")
+    expect(p.locator("#anuncio")).to_contain_text("Água Verde: 13,5% da área coberta por árvores")
     p.keyboard.press("Escape")
     expect(p.locator("#ficha")).to_be_hidden()
 

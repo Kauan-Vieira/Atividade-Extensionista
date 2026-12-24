@@ -82,7 +82,7 @@ function desde({ bairros, W, H, estreito }) {
   return {
     pontos,
     eixo: `<div class="tracos" style="height:${H - altoPe}px">${passos.map((v) => traco(px(v), `−${-v} ${v === -1 ? "ponto" : "pontos"}`)).join("")}${traco(px(0), "sem mudança", "forte")}</div>
-      <p class="pe" style="top:${H - altoPe + 6}px;left:${margem}px;right:${margem}px">${semDado.length} bairros sem medição: para o MapBiomas, são só área urbanizada</p>`,
+      <p class="pe" style="top:${H - altoPe + 6}px;left:${margem}px;right:${margem}px">${semDado.length} bairros sem medição: para o MapBiomas, são quase só área urbanizada</p>`,
   };
 }
 
