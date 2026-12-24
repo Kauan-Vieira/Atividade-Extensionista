@@ -2,7 +2,7 @@
 
 ![Status](https://img.shields.io/badge/Status-Concluído-success)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
-![Testes](https://github.com/Kauan-Vieira/Atividade-Extensionista/actions/workflows/testes.yml/badge.svg)
+![Testes](https://github.com/Kauan-Vieira/curitiba.verde/actions/workflows/testes.yml/badge.svg)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Framework-FF4B4B)
 
 ![Mapa de Curitiba com os bairros coloridos conforme a quantidade de árvores](site/capa.jpg)
@@ -10,11 +10,11 @@
 ## 📌 Sobre o Projeto
 O **Curitiba Verde** mostra quantas árvores tem cada um dos 75 bairros de Curitiba e recebe sugestões de onde plantar mais. É uma Atividade Extensionista: o objetivo é facilitar o acesso à informação sobre as árvores da cidade e ouvir a comunidade.
 
-🌐 **Site:** https://kauan-vieira.github.io/Atividade-Extensionista/
+🌐 **Site:** https://kauan-vieira.github.io/curitiba.verde/
 
 O projeto tem duas versões:
-- **`site/`**, a versão nova: um site estático, feito para substituir o app.
-- **`app.py`**, a versão em Streamlit, que continua no ar até a troca: https://curitiba-verde.streamlit.app/
+- **`site/`**, a versão atual: um site estático. É a que está no ar.
+- **`app.py`**, a primeira versão, em Streamlit. Não está mais publicada, mas ainda roda no computador.
 
 ## ✨ O que o site faz
 - **Mapa com as árvores de verdade:** cada bairro na cor do status e, por cima, a copa das árvores vista por satélite. Tem zoom e busca por nome.
@@ -28,17 +28,17 @@ O projeto tem duas versões:
 - **Dados:** [Python](https://www.python.org/) e [Pandas](https://pandas.pydata.org/), a partir de imagens de satélite.
 - **Sugestões:** Google Sheets e Apps Script.
 - **Testes:** pytest, [Playwright](https://playwright.dev/python/) e axe.
-- **App atual:** [Streamlit](https://streamlit.io/) e [Plotly Express](https://plotly.com/python/).
+- **Primeira versão:** [Streamlit](https://streamlit.io/) e [Plotly Express](https://plotly.com/python/).
 
 ## 🚀 Como rodar o projeto localmente
 
 Clone o repositório e entre na pasta:
 
 ```bash
-git clone https://github.com/Kauan-Vieira/Atividade-extensionista.git
+git clone https://github.com/Kauan-Vieira/curitiba.verde.git
 ```
 ```bash
-cd Atividade-extensionista
+cd curitiba.verde
 ```
 
 ### 🗺️ Site
@@ -77,7 +77,7 @@ Sem esta configuração o app funciona normalmente, mas o formulário avisa que 
 2. Em **IAM e administrador > Contas de serviço**, crie uma conta de serviço. Na aba **Chaves**, adicione uma chave do tipo **JSON** e baixe o arquivo.
 3. Crie uma planilha no Google Sheets e **compartilhe** com o e-mail da conta de serviço (o `client_email` do JSON), com permissão de **Editor**.
 4. Copie `.streamlit/secrets.toml.example` para `.streamlit/secrets.toml` e preencha com o link da planilha e os dados do JSON.
-5. No Streamlit Cloud, cole o mesmo conteúdo em **Manage app > Settings > Secrets**.
+5. Se for publicar no Streamlit Cloud, cole o mesmo conteúdo em **Manage app > Settings > Secrets**.
 
 O arquivo `secrets.toml` está no `.gitignore`: **nunca** envie as credenciais para o GitHub.
 
