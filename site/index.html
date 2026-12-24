@@ -20,6 +20,7 @@
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-cidade" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-comparar" viewBox="0 0 24 24"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></symbol>
   <symbol id="i-elo" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
 </svg>
 
@@ -36,7 +37,7 @@
 <main>
   <section class="painel">
     <h1>48 dos 75 bairros de Curitiba têm menos árvores do que o recomendado</h1>
-    <p class="abre">A recomendação internacional é que a copa das árvores cubra pelo menos 30% de cada bairro. Veja como está o seu.</p>
+    <p class="abre">A recomendação internacional é de 30% de copa de árvores por bairro. A cidade inteira chega a 29,0%, mas as árvores estão mal distribuídas: de 3,0% no Fanny a 69,9% no São João.</p>
 
     <label for="busca">Bairro</label>
     <div class="busca">
@@ -51,6 +52,13 @@
   </section>
 
   <section class="mapa" aria-label="Mapa da cobertura de árvores">
+    <div id="vistas" class="vistas" role="group" aria-label="Forma de ver os bairros" hidden>
+      <button type="button" data-vista="mapa" aria-pressed="true">Mapa</button>
+      <button type="button" data-vista="ranking" aria-pressed="false">Ranking</button>
+      <button type="button" data-vista="regionais" aria-pressed="false">Regionais</button>
+      <button type="button" data-vista="desde" aria-pressed="false">Desde 2017</button>
+    </div>
+    <p id="achado" class="achado" aria-live="polite"></p>
     <ul id="legenda" class="legenda"></ul>
     <div id="palco" class="palco">
       <p class="espera">Carregando o mapa…</p>
@@ -67,6 +75,18 @@
     <ol></ol>
   </section>
 </main>
+
+<section class="tabela">
+  <details>
+    <summary>Ver os 75 bairros em tabela</summary>
+    <div class="rolagem" tabindex="0" role="region" aria-label="Tabela dos bairros">
+      <table>
+        <thead><tr><th scope="col">Lugar</th><th scope="col">Bairro</th><th scope="col">Regional</th><th scope="col">Árvores</th><th scope="col">Vegetação desde 2017</th></tr></thead>
+        <tbody id="linhas"></tbody>
+      </table>
+    </div>
+  </details>
+</section>
 
 <footer>
   <p>Árvores: <a href="https://esa-worldcover.org/">ESA WorldCover</a> 2021, com 10 m de resolução. Vegetação ao longo dos anos: <a href="https://brasil.mapbiomas.org/">MapBiomas</a>. Contornos dos bairros: IPPUC, via <a href="https://github.com/gustavokira/geo-curitiba">geo-curitiba</a>. Meta de 30%: regra 3-30-300 (Konijnendijk, 2023).</p>

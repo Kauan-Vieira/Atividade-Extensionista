@@ -2,7 +2,7 @@
 
 **Direção:** um atlas da cidade. O mapa é o protagonista, a página diz logo o que ele mostra e o resto fica quieto.
 
-**Situação:** identidade aprovada em 24/12/2026. Fases 0, 1 e 2 prontas (busca, zoom e link por bairro).
+**Situação:** identidade aprovada em 24/12/2026. Fases 0 a 3 prontas.
 
 ## Mapa
 Três camadas, todas servidas pelo próprio site:
@@ -12,9 +12,19 @@ Três camadas, todas servidas pelo próprio site:
 
 ### Comportamento
 - **Busca, lista de destaques e link:** o mapa voa até o bairro. **Clique no mapa:** só destaca, sem mudar o zoom, porque a pessoa já está vendo o bairro.
+- **Comparação:** a ficha recebe um segundo bairro. O link é `#fanny-e-sao-joao`. Esc desfaz um passo por vez.
 - **Zoom:** botões, dois dedos ou Ctrl + rolagem. A rolagem comum sempre rola a página.
 - **Link:** cada bairro tem o seu, como `#agua-verde`, e o botão voltar do navegador funciona.
 - **Fechar** (X ou Esc) volta para a cidade inteira.
+
+## Vistas
+Os mesmos contornos em quatro posições, com uma frase que diz o achado, calculada dos dados:
+- **Mapa:** posição real.
+- **Ranking:** a posição horizontal é a cobertura; a linha dos 30% cruza o palco.
+- **Regionais:** o mesmo eixo, uma faixa por regional. O total da regional pesa a área de cada bairro.
+- **Desde 2017:** a posição horizontal é a mudança da vegetação. Os 17 bairros que o MapBiomas não mede ficam à parte e não entram nas contas.
+
+A cor é sempre a do status. Fora do mapa, as formas têm tamanho parecido, porque o que conta é a posição. A tabela no fim da página traz os mesmos dados para quem não usa o gráfico.
 
 ## Cores
 | Nome | Valor | Uso |
@@ -35,7 +45,7 @@ Terra, ipê e mata foram conferidas em simulação de daltonismo. Ipê e mata t�
 ## Forma e movimento
 - Raio de 10 px. Ícones de traço 1,75 em grade de 24, sem emojis. A marca é a araucária em candelabro.
 - Movimento curto (até 0,5 s), exceto a copa, que surge em 1,2 s. Tudo desliga com `prefers-reduced-motion`.
-- O momento marcante, os bairros saindo do mapa para virar ranking, fica para a fase 3.
+- **Momento marcante:** ao trocar de vista, os 75 contornos saem do mapa em onda, do menos ao mais arborizado, em 1,4 s. É o único movimento longo.
 
 ## Texto
 - Nomes de bairros com inicial maiúscula, nunca em caixa alta.

@@ -1,60 +1,64 @@
 // Página do mapa: chão colorido pelo status, copa real das árvores por cima.
 import { criarBusca } from "./busca.js";
 import { criarZoom } from "./zoom.js";
-
-const STATUS = {
-  critico: { nome: "Crítico", faixa: "menos de 15% de árvores" },
-  alerta: { nome: "Alerta", faixa: "entre 15% e 30%" },
-  bom: { nome: "Bom", faixa: "30% ou mais" },
-};
-const FORMULARIO = "https://curitiba-verde.streamlit.app/sugestoes";
-const REGUA_MAX = 75; // a régua da ficha vai até 75%: o bairro mais arborizado tem 69,9%
+import { STATUS, mudanca, pct, regua, textoComparacao, textoEscolha, textoFicha, textoMudanca } from "./ficha.js";
+import { achado, dispor } from "./vistas.js";
 
 const $ = (id) => document.getElementById(id);
-const pct = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
-const pontos = (v) => {
-  const n = Math.abs(Math.round(v * 10) / 10);
-  return `${n.toLocaleString("pt-BR")} ${n < 2 ? "ponto" : "pontos"}`;
-};
 /** Água Verde -> agua-verde, usado no link de cada bairro (#agua-verde) */
 const apelido = (nome) => nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replaceAll(" ", "-");
 const estreita = matchMedia("(max-width: 860px)");
 const calmo = matchMedia("(prefers-reduced-motion: reduce)");
 const TITULO = document.title;
-const cor = (b) => `--cor:var(--${b.status})`;
 
 const palco = $("palco"), ficha = $("ficha"), destaques = $("destaques"), legenda = $("legenda");
-function iniciar({ largura, altura, meta, anos_vegetacao: anos, bairros }) {
-  legenda.innerHTML = Object.entries(STATUS).map(([id, s]) => {
-    const total = bairros.filter((b) => b.status === id).length;
-    return `<li style="--cor:var(--${id})"><i></i><b>${total} em ${id === "bom" ? "bom estado" : id === "critico" ? "estado crítico" : "alerta"}</b> <span>${s.faixa}</span></li>`;
-  }).join("") + `<li style="--cor:var(--copa)"><i></i><b>Copa das árvores</b></li>`;
+
+function iniciar({ largura, altura, meta, anos_vegetacao: anos, cobertura_cidade: cidadeToda, regionais, bairros }) {
+  const contexto = { bairros, regionais, meta, anos, cidade: cidadeToda, total: bairros.length };
+  const doMenor = bairros.map((_, i) => i).sort((a, b) => bairros[a].cobertura - bairros[b].cobertura);
+  const ordem = [];
+  doMenor.forEach((i, n) => { ordem[i] = n; });
+
+  // --- Desenho ---
+  legenda.innerHTML = Object.entries(STATUS).map(([id, s]) =>
+    `<li style="--cor:var(--${id})"><i></i><b>${bairros.filter((b) => b.status === id).length} ${s.plural}</b> <span>${s.faixa}</span></li>`).join("")
+    + `<li class="so-mapa" style="--cor:var(--copa)"><i></i><b>Árvores</b></li>`;
 
   const caixa = `viewBox="0 0 ${largura} ${altura}" aria-hidden="true"`;
-  palco.innerHTML = `<div class="cidade" style="--proporcao:${largura}/${altura}">
-    <svg class="chao" ${caixa}>${bairros.map((b) => `<path style="${cor(b)}" d="${b.contorno}"/>`).join("")}</svg>
+  const contornos = (estilo) => bairros.map((b, i) => `<path data-i="${i}" style="--ordem:${ordem[i]};${estilo(b)}" d="${b.contorno}"/>`).join("");
+  palco.innerHTML = `<div class="eixo-lugar"></div><div class="cidade" style="--proporcao:${largura}/${altura}">
+    <svg class="chao" ${caixa}>${contornos((b) => `--cor:var(--${b.status})`)}</svg>
     <div class="copa"></div>
-    <svg class="divisas" ${caixa}>${bairros.map((b, i) => `<path data-i="${i}" d="${b.contorno}"/>`).join("")}</svg>
-    <svg class="notas" ${caixa}>${notas(bairros, largura)}</svg>
+    <svg class="divisas" ${caixa}>${contornos(() => "")}</svg>
+    <svg class="notas" ${caixa}>${notas(bairros[doMenor.at(-1)], bairros[doMenor[0]], largura)}</svg>
   </div>`;
 
   // Os cinco bairros com menos árvores servem de porta de entrada
-  const piores = bairros.map((b, i) => [b, i]).sort(([a], [b]) => a.cobertura - b.cobertura).slice(0, 5);
-  destaques.querySelector("ol").innerHTML = piores.map(([b, i]) =>
-    `<li><button data-i="${i}"><span>${b.nome}</span>${regua(b, meta)}<strong>${pct(b.cobertura)}</strong></button></li>`).join("");
+  destaques.querySelector("ol").innerHTML = doMenor.slice(0, 5).map((i) =>
+    `<li><button type="button" data-i="${i}"><span>${bairros[i].nome}</span>${regua(bairros[i], meta)}<strong>${pct(bairros[i].cobertura)}</strong></button></li>`).join("");
   destaques.insertAdjacentHTML("beforeend", `<p>O traço marca a meta de ${meta}%.</p>`);
   destaques.hidden = false;
 
-  const divisas = palco.querySelector(".divisas");
-  const formas = [...divisas.children];
+  $("linhas").innerHTML = doMenor.map((i) => {
+    const b = bairros[i];
+    return `<tr><td>${b.posicao}º</td><td><a href="#${apelido(b.nome)}">${b.nome}</a></td><td>${b.regional}</td>
+      <td style="--cor:var(--${b.status})"><i></i>${pct(b.cobertura)}</td><td>${textoMudanca(b)}</td></tr>`;
+  }).join("");
+
+  const cidade = palco.querySelector(".cidade"), divisas = palco.querySelector(".divisas");
+  const formas = [...divisas.children], chao = [...palco.querySelector(".chao").children];
+  const caixas = formas.map((f) => f.getBBox());
+  const apelidos = bairros.map((b) => apelido(b.nome));
   const dica = Object.assign(document.createElement("div"), { id: "dica", hidden: true });
   document.body.append(dica);
 
-  const cidade = palco.querySelector(".cidade");
-  const apelidos = bairros.map((b) => apelido(b.nome));
-  let atual = -1;
+  let atual = -1;          // bairro escolhido
+  let par = -1;            // segundo bairro, na comparação
+  let esperandoPar = false; // a pessoa pediu para comparar e ainda não escolheu o segundo
+  let vista = "mapa";
+  let pontos = null;       // posição dos bairros fora do mapa
 
-  // --- Zoom ---
+  // --- Zoom (só no mapa) ---
   const zoom = criarZoom(palco, cidade, (k) => {
     // Desligados com aria-disabled, e não disabled, para o foco do teclado não se perder
     $("afastar").setAttribute("aria-disabled", String(k <= 1));
@@ -69,88 +73,211 @@ function iniciar({ largura, altura, meta, anos_vegetacao: anos, bairros }) {
   $("inteiro").setAttribute("aria-disabled", "true");
   $("controles").hidden = false;
 
+  // --- Vistas: os mesmos contornos no mapa, no ranking, por regional e desde 2017 ---
+  let medida = "";
+  function posicionar(emOnda) {
+    medida = palco.clientWidth + "x" + palco.clientHeight;
+    const disposicao = dispor(vista, { ...contexto, W: palco.clientWidth, H: palco.clientHeight });
+    pontos = disposicao?.pontos ?? null;
+    cidade.classList.toggle("sem-onda", !emOnda);
+    const escala = cidade.offsetWidth / largura;
+    caixas.forEach((c, i) => {
+      let transform = "translate(0px, 0px) scale(1)";
+      if (pontos) {
+        const p = pontos[i];
+        // Tamanho parecido para todos: o que conta aqui é a posição, não a área
+        const lado = Math.min(p.tam * 0.92 / Math.sqrt(c.width * c.height), p.tam * 1.25 / Math.max(c.width, c.height));
+        const s = lado / escala;
+        const x = (p.x - cidade.offsetLeft) / escala - (c.x + c.width / 2) * s;
+        const y = (p.y - cidade.offsetTop) / escala - (c.y + c.height / 2) * s;
+        transform = `translate(${x}px, ${y}px) scale(${s})`;
+      }
+      formas[i].style.transform = chao[i].style.transform = transform;
+    });
+    palco.querySelector(".eixo-lugar").innerHTML = disposicao ? `<div class="eixo${emOnda ? " surge" : ""}">${disposicao.eixo}</div>` : "";
+  }
+
+  function verComo(nova) {
+    if (nova === vista) return;
+    vista = nova;
+    const noMapa = vista === "mapa";
+    $("vistas").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === vista)));
+    $("achado").textContent = achado(vista, contexto);
+    legenda.querySelector(".so-mapa").hidden = !noMapa;
+    palco.classList.toggle("fora-do-mapa", !noMapa);
+    zoom.inteiro();
+    zoom.ligar(noMapa);
+    posicionar(true);
+  }
+
+  $("achado").textContent = achado(vista, contexto);
+  $("vistas").hidden = false;
+  $("vistas").onclick = (e) => {
+    const botao = e.target.closest("button");
+    if (botao) verComo(botao.dataset.vista);
+  };
+  // Só reposiciona se o tamanho mudou mesmo: trocar de vista já posiciona, com a onda
+  new ResizeObserver(() => {
+    if (vista !== "mapa" && medida !== palco.clientWidth + "x" + palco.clientHeight) posicionar(false);
+  }).observe(palco);
+
   // --- Bairro escolhido ---
+  const itens = bairros.map((b) => ({ nome: b.nome, detalhe: pct(b.cobertura), cor: `var(--${b.status})` }));
   const busca = criarBusca({
-    campo: $("busca"), lista: $("opcoes"), limpar: $("limpar"), aviso: $("busca-aviso"),
-    itens: bairros.map((b) => ({ nome: b.nome, detalhe: pct(b.cobertura), cor: `var(--${b.status})` })),
+    campo: $("busca"), lista: $("opcoes"), limpar: $("limpar"), aviso: $("busca-aviso"), itens,
     aoEscolher: (i) => escolher(i, { voar: true }),
   });
 
-  /** Mostra um bairro (ou nenhum, com -1). `voar` aproxima o mapa até ele. */
-  function escolher(i, { voar = false, guardar = true } = {}) {
-    const b = bairros[i];
-    formas.forEach((f) => f.classList.remove("atual"));
+  const linkDe = (i, j) => (i < 0 ? "" : "#" + apelidos[i] + (j < 0 ? "" : "-e-" + apelidos[j]));
+
+  /** Mostra um bairro, dois lado a lado (`com`) ou nenhum (-1). `voar` aproxima o mapa até eles. */
+  function escolher(i, { com = -1, voar = false, guardar = true } = {}) {
+    const mudou = i !== atual || com !== par;
+    const b = bairros[i], outro = bairros[com];
+    atual = b ? i : -1;
+    par = b && outro ? com : -1;
+    esperandoPar = false;
+
+    formas.forEach((f, n) => f.classList.toggle("atual", n === atual || n === par));
     divisas.classList.toggle("focado", !!b);
     document.body.classList.toggle("com-ficha", !!b);
     ficha.hidden = !b;
     destaques.hidden = !!b;
-    busca.mostrar(b ? i : -1);
-    document.title = b ? `${b.nome}: ${pct(b.cobertura)} de árvores | ${TITULO}` : TITULO;
-    if (guardar && i !== atual) {
-      history.pushState(null, "", b ? "#" + apelidos[i] : location.pathname + location.search);
-    }
-    atual = b ? i : -1;
+    busca.mostrar(atual);
+    document.title = !b ? TITULO : outro ? `${b.nome} e ${outro.nome} | ${TITULO}` : `${b.nome}: ${pct(b.cobertura)} de árvores | ${TITULO}`;
+    if (guardar && mudou) history.pushState(null, "", linkDe(atual, par) || location.pathname + location.search);
     if (!b) return zoom.inteiro();
 
-    formas[i].classList.add("atual");
-    divisas.append(formas[i]); // desenha a divisa do escolhido por cima das vizinhas
-    ficha.innerHTML = textoFicha(b, meta, anos, bairros.length);
-    ficha.querySelector(".fechar").onclick = () => escolher(-1);
-    ficha.querySelector(".compartilhar").onclick = (e) => compartilhar(b, apelidos[i], e.currentTarget);
+    // Desenha a divisa dos escolhidos por cima das vizinhas
+    divisas.append(...[atual, par].filter((n) => n >= 0).map((n) => formas[n]));
+    ficha.innerHTML = outro ? textoComparacao(b, outro, contexto) : textoFicha(b, contexto);
+    ficha.querySelector(".fechar").onclick = () => (outro ? escolher(i) : escolher(-1));
+    ficha.querySelector(".compartilhar").onclick = () => compartilhar(b, outro, linkDe(atual, par));
+    if (outro) ficha.querySelector(".encerrar").onclick = () => { escolher(i); focarFicha(); };
+    else ficha.querySelector(".comparar").onclick = pedirPar;
 
-    const c = formas[i].getBBox(), escala = cidade.offsetWidth / largura;
-    const caixa = { x: c.x * escala, y: c.y * escala, width: c.width * escala, height: c.height * escala };
-    if (voar) zoom.enquadrar(caixa);
-    if (estreita.matches) mostrarAcimaDaGaveta(caixa);
+    const area = unir([atual, par].filter((n) => n >= 0).map(caixaNaTela));
+    if (voar && vista === "mapa") zoom.enquadrar(area);
+    if (estreita.matches) mostrarAcimaDaGaveta(area);
   }
+
+  const focarFicha = () => ficha.querySelector("h2").focus({ preventScroll: true });
+
+  /** Troca os botões da ficha por um campo para escolher o segundo bairro. */
+  function pedirPar() {
+    esperandoPar = true;
+    const lugar = ficha.querySelector(".acoes");
+    lugar.className = "escolha";
+    lugar.innerHTML = textoEscolha(bairros[atual]);
+    ficha.querySelector(".cancelar").onclick = () => { escolher(atual); ficha.querySelector(".comparar").focus(); };
+    criarBusca({
+      campo: $("busca-par"), lista: $("opcoes-par"), limpar: $("limpar-par"), aviso: $("aviso-par"), itens, exceto: atual,
+      aoEscolher: (j) => {
+        if (j < 0) return;
+        escolher(atual, { com: j, voar: true });
+        focarFicha();
+      },
+    });
+    $("busca-par").focus({ preventScroll: true });
+  }
+
+  /** Clique ou toque num bairro: completa a comparação, se houver uma, ou troca o escolhido. */
+  function tocar(i) {
+    if ((esperandoPar || par >= 0) && i !== atual) escolher(atual, { com: i });
+    else if (!esperandoPar && par < 0) escolher(i);
+  }
+
+  /** Onde o bairro está, em pixels do mapa sem zoom. */
+  function caixaNaTela(i) {
+    if (pontos) {
+      const { x, y, tam } = pontos[i];
+      return { x: x - cidade.offsetLeft - tam / 2, y: y - cidade.offsetTop - tam / 2, width: tam, height: tam };
+    }
+    const c = caixas[i], e = cidade.offsetWidth / largura;
+    return { x: c.x * e, y: c.y * e, width: c.width * e, height: c.height * e };
+  }
+  function unir(lista) {
+    const x = Math.min(...lista.map((c) => c.x)), y = Math.min(...lista.map((c) => c.y));
+    return {
+      x, y,
+      width: Math.max(...lista.map((c) => c.x + c.width)) - x,
+      height: Math.max(...lista.map((c) => c.y + c.height)) - y,
+    };
+  }
+
+  // A altura da gaveta varia com o texto; o CSS usa a medida para deixar espaço para ela
+  new ResizeObserver(() => document.body.style.setProperty("--gaveta", ficha.offsetHeight + "px")).observe(ficha);
 
   // No celular a ficha é uma gaveta: rola a página se ela cobrir o bairro escolhido.
   // Usa a posição final do mapa, porque ele ainda pode estar em movimento.
-  function mostrarAcimaDaGaveta(caixa) {
-    const { x: _, y, k } = zoom.estado();
-    const topo = palco.getBoundingClientRect().top + cidade.offsetTop + y + caixa.y * k;
-    const base = topo + caixa.height * k, livre = innerHeight - ficha.offsetHeight;
+  function mostrarAcimaDaGaveta(area) {
+    const { y, k } = zoom.estado();
+    const topo = palco.getBoundingClientRect().top + cidade.offsetTop + y + area.y * k;
+    const base = topo + area.height * k, livre = innerHeight - ficha.offsetHeight;
     if (topo >= 8 && base <= livre - 8) return;
     scrollBy({ top: (topo + base - livre) / 2, behavior: calmo.matches ? "auto" : "smooth" });
   }
 
-  // --- Link de cada bairro ---
+  // --- Link de cada bairro (#batel) e de cada comparação (#batel-e-fanny) ---
   function abrirDoLink() {
     let pedido = "";
     try { pedido = apelido(decodeURIComponent(location.hash.slice(1))); } catch { /* link malformado */ }
-    const i = apelidos.indexOf(pedido);
-    if (i !== atual) escolher(i, { voar: true, guardar: false });
+    let i = apelidos.indexOf(pedido), j = -1;
+    if (i < 0 && pedido.includes("-e-")) [i, j] = pedido.split("-e-").map((p) => apelidos.indexOf(p));
+    if (j === i) j = -1;
+    if (i !== atual || j !== par) escolher(i, { com: j, voar: true, guardar: false });
     if (pedido && i < 0) $("busca-aviso").textContent = "O bairro deste link não existe. Procure pelo nome.";
+    // Links da tabela, lá embaixo, trazem a pessoa de volta ao mapa
+    if (i >= 0 && !estreita.matches && palco.getBoundingClientRect().bottom < innerHeight / 2) {
+      scrollTo({ top: 0, behavior: calmo.matches ? "auto" : "smooth" });
+    }
   }
   addEventListener("popstate", abrirDoLink);
   addEventListener("hashchange", abrirDoLink);
   abrirDoLink();
 
+  // Esc desfaz um passo por vez: a escolha do par, a comparação, o bairro
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || atual < 0) return;
-    escolher(-1);
-    $("busca").focus({ preventScroll: true });
+    if (esperandoPar || par >= 0) {
+      escolher(atual);
+      focarFicha();
+    } else {
+      escolher(-1);
+      $("busca").focus({ preventScroll: true });
+    }
   });
 
   destaques.onclick = (e) => {
     const botao = e.target.closest("button");
     if (!botao) return;
     escolher(+botao.dataset.i, { voar: true });
-    ficha.querySelector("h2").focus({ preventScroll: true }); // o botão some; o foco segue para a ficha
+    focarFicha(); // o botão some; o foco segue para a ficha
   };
-  divisas.onclick = (e) => {
-    const i = e.target.dataset.i;
-    if (i !== undefined) escolher(+i);
-  };
-  divisas.onpointermove = (e) => {
-    const b = bairros[e.target.dataset.i];
+
+  /** Bairro sob o ponteiro. Fora do mapa as formas são pequenas, então vale a mais próxima. */
+  function bairroEm(e) {
+    if (e.target.dataset.i !== undefined) return +e.target.dataset.i;
+    if (!pontos) return -1;
+    const r = palco.getBoundingClientRect();
+    const perto = pontos.map((p) => [Math.hypot(p.x - e.clientX + r.left, p.y - e.clientY + r.top), p.i]).sort((a, b) => a[0] - b[0])[0];
+    return perto[0] < 26 ? perto[1] : -1;
+  }
+  palco.addEventListener("click", (e) => {
+    const i = bairroEm(e);
+    if (i >= 0) tocar(i);
+  });
+  palco.onpointermove = (e) => {
+    const b = bairros[bairroEm(e)];
     dica.hidden = !b || e.pointerType !== "mouse" || palco.classList.contains("arrastando");
     if (dica.hidden) return;
-    dica.innerHTML = `<b>${b.nome}</b>${pct(b.cobertura)} de árvores`;
+    const v = mudanca(b);
+    dica.innerHTML = `<b>${b.nome}</b>` + (vista !== "desde" ? `${pct(b.cobertura)} de árvores`
+      : v === null ? "sem medição" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("pt-BR")} p.p. de vegetação`);
     const x = Math.min(e.clientX + 14, innerWidth - dica.offsetWidth - 8);
     dica.style.transform = `translate(${x}px, ${e.clientY + 18}px)`;
   };
-  divisas.onpointerleave = () => { dica.hidden = true; };
+  palco.onpointerleave = () => { dica.hidden = true; };
 }
 
 /** Troca a copa pela versão com todos os pixels do satélite, só quando alguém aproxima o mapa. */
@@ -165,14 +292,17 @@ function carregarDetalhe() {
   });
 }
 
-async function compartilhar(b, apelido, botao) {
+async function compartilhar(b, outro, link) {
   const canonico = document.querySelector("link[rel=canonical]")?.href;
-  const url = (canonico ?? location.origin + location.pathname) + "#" + apelido;
-  const rotulo = botao.querySelector("span");
+  const url = (canonico ?? location.origin + location.pathname) + link;
+  const recado = ficha.querySelector(".link");
   try {
     // No celular abre o menu de compartilhar; no computador copia o link
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-      await navigator.share({ title: `${b.nome} | ${TITULO}`, text: `${b.nome} tem ${pct(b.cobertura)} da área coberta por árvores.`, url });
+      const text = outro
+        ? `${b.nome} tem ${pct(b.cobertura)} da área coberta por árvores; ${outro.nome}, ${pct(outro.cobertura)}.`
+        : `${b.nome} tem ${pct(b.cobertura)} da área coberta por árvores.`;
+      await navigator.share({ title: document.title, text, url });
       return;
     }
   } catch (erro) {
@@ -180,57 +310,23 @@ async function compartilhar(b, apelido, botao) {
   }
   try {
     await navigator.clipboard.writeText(url);
-    rotulo.textContent = "Link copiado";
-    setTimeout(() => { rotulo.textContent = "Compartilhar"; }, 2500);
+    recado.textContent = "Link copiado";
+    setTimeout(() => { recado.textContent = ""; }, 2500);
   } catch {
-    // Sem acesso à área de transferência: mostra o link para copiar à mão
-    if (!ficha.querySelector(".link")) botao.parentElement.insertAdjacentHTML("afterend", `<p class="link">${url}</p>`);
+    recado.textContent = url; // sem acesso à área de transferência: mostra o link para copiar à mão
   }
 }
 
 /** Anota no próprio mapa o bairro com mais e o com menos árvores. */
-function notas(bairros, largura) {
-  const ordem = [...bairros].sort((a, b) => b.cobertura - a.cobertura);
+function notas(mais, menos, largura) {
   const nota = (b, texto, lado) => {
     const [x, y] = b.centro;
     const fim = lado < 0 ? 40 : largura + 20;
     const ancora = lado < 0 ? "end" : "start";
     return `<circle cx="${x}" cy="${y}" r="9"/>${["halo", ""].map((c) => `<line class="${c}" x1="${x + lado * 8}" y1="${y}" x2="${fim}" y2="${y}"/>`).join("")}
-      <text x="${fim + lado * 12}" y="${y - 2}" font-size="32" text-anchor="${ancora}"><tspan>${b.nome}, ${pct(b.cobertura)}</tspan><tspan x="${fim + lado * 12}" dy="34" font-size="28">${texto}</tspan></text>`;
+      <text x="${fim + lado * 12}" y="${y - 2}" font-size="36" text-anchor="${ancora}"><tspan>${b.nome}, ${pct(b.cobertura)}</tspan><tspan x="${fim + lado * 12}" dy="36" font-size="33">${texto}</tspan></text>`;
   };
-  return nota(ordem[0], "o mais arborizado", -1) + nota(ordem.at(-1), "o menos arborizado", 1);
-}
-
-function regua(b, meta) {
-  return `<div class="regua" aria-hidden="true"><i style="width:${b.cobertura / REGUA_MAX * 100}%;background:var(--${b.status})"></i><b style="left:${meta / REGUA_MAX * 100}%"></b></div>`;
-}
-
-function textoFicha(b, meta, anos, total) {
-  const dif = b.cobertura - meta;
-  const [antes, depois] = [b.vegetacao[0], b.vegetacao.at(-1)];
-  const mudou = Math.round((depois - antes) * 10) / 10;
-  let tempo;
-  if (Math.max(antes, depois) < 1) {
-    tempo = "Sem histórico: o MapBiomas classifica o bairro inteiro como área urbanizada.";
-  } else if (Math.abs(mudou) < 0.5) {
-    tempo = `A vegetação ficou estável de ${anos[0]} a ${anos.at(-1)}, segundo o MapBiomas.`;
-  } else {
-    tempo = `De ${anos[0]} a ${anos.at(-1)}, a vegetação ${mudou < 0 ? "encolheu" : "cresceu"} ${pontos(mudou)} percentuais, segundo o MapBiomas.`
-      .replace("ponto percentuais", "ponto percentual");
-  }
-  return `
-    <button type="button" class="fechar" aria-label="Fechar ${b.nome}"><svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg></button>
-    <h2 tabindex="-1">${b.nome}</h2>
-    <p class="regional">Regional ${b.regional}</p>
-    <p class="numero">${pct(b.cobertura)}<small>da área coberta por árvores</small></p>
-    ${regua(b, meta)}
-    <p class="situacao">${STATUS[b.status].nome}: ${dif < 0 ? `faltam ${pontos(dif)} para a meta` : dif === 0 ? "na meta" : `${pontos(dif)} acima da meta`}</p>
-    <p>${b.posicao}º lugar entre os ${total} bairros</p>
-    <p class="tempo">${tempo}</p>
-    <div class="acoes">
-      <a class="acao" href="${FORMULARIO}"><svg class="icone" aria-hidden="true"><use href="#i-muda"/></svg>Sugerir plantio</a>
-      <button type="button" class="compartilhar"><svg class="icone" aria-hidden="true"><use href="#i-elo"/></svg><span aria-live="polite">Compartilhar</span></button>
-    </div>`;
+  return nota(mais, "o mais arborizado", -1) + nota(menos, "o menos arborizado", 1);
 }
 
 // Fica no fim do arquivo: o link de um bairro já usa tudo o que está declarado acima

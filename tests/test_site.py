@@ -1,7 +1,7 @@
 import json
 import re
 
-from scripts.gerar_site import ARQ_COPA, ARQ_COPA_DETALHE, ARQ_DADOS, nome_legivel, texto_dados
+from scripts.gerar_site import ARQ_COPA, ARQ_COPA_DETALHE, ARQ_DADOS, cobertura_total, nome_legivel, texto_dados
 from src.dados import carregar_bairros
 
 SITE = ARQ_DADOS.parent
@@ -25,6 +25,20 @@ def test_titulo_do_site_usa_o_numero_certo_de_bairros_abaixo_da_meta():
     abaixo = sum(b["cobertura"] < dados["meta"] for b in dados["bairros"])
     titulo = re.search(r"<h1>(\d+) dos (\d+) bairros", (SITE / "index.html").read_text(encoding="utf-8"))
     assert titulo.groups() == (str(abaixo), str(len(dados["bairros"])))
+
+
+def test_texto_de_abertura_usa_os_numeros_dos_dados():
+    dados = json.loads(texto_dados())
+    pagina = (SITE / "index.html").read_text(encoding="utf-8")
+    menor, *_, maior = sorted(dados["bairros"], key=lambda b: b["cobertura"])
+    for trecho in (f"chega a {dados['cobertura_cidade']}%", f"{menor['cobertura']}% no {menor['nome']}",
+                   f"{maior['cobertura']}% no {maior['nome']}"):
+        assert trecho.replace(".", ",") in pagina
+
+
+def test_total_de_um_conjunto_pesa_a_area_dos_bairros():
+    bairros = [{"nome": "Grande", "cobertura": 40.0}, {"nome": "Pequeno", "cobertura": 0.0}]
+    assert cobertura_total(bairros, {"Grande": 3, "Pequeno": 1}) == 30.0
 
 
 def test_nome_legivel():

@@ -9,14 +9,16 @@ export function criarZoom(palco, mapa, aoMudar) {
   const dedos = new Map();
   let inicio = null;      // posição do mapa e dos dedos no começo do gesto
   let arrastou = false;
+  let ligado = true;
 
   function aplicar(novoX, novoY, novoK, animar = false) {
     k = entre(novoK, 1, MAXIMO);
     const W = palco.clientWidth, H = palco.clientHeight;
     const w = mapa.offsetWidth * k, h = mapa.offsetHeight * k;
-    // Deixa uma folga de um terço, para dar para centralizar os bairros da borda
+    // Folga de até um terço, para dar para centralizar os bairros da borda; perto
+    // da escala 1 ela some, para o mapa não descolar do lugar
     const limitar = (v, base, tamanho, janela) => {
-      const folga = janela / 3;
+      const folga = janela / 3 * Math.min(1, k - 1);
       return entre(v, Math.min(janela - tamanho - folga, folga) - base, Math.max(janela - tamanho - folga, folga) - base);
     };
     x = k === 1 ? 0 : limitar(novoX, mapa.offsetLeft, w, W);
@@ -54,7 +56,7 @@ export function criarZoom(palco, mapa, aoMudar) {
   const comecar = () => { inicio = dedos.size ? { ...gesto(), mx: x, my: y, k } : null; };
 
   mapa.addEventListener("pointerdown", (e) => {
-    if (e.button) return;
+    if (e.button || !ligado) return;
     if (!dedos.size) arrastou = false;
     dedos.set(e.pointerId, noPalco(e));
     comecar();
@@ -84,7 +86,7 @@ export function criarZoom(palco, mapa, aoMudar) {
 
   // Só com Ctrl (ou pinça no touchpad): a rolagem comum continua rolando a página
   palco.addEventListener("wheel", (e) => {
-    if (!e.ctrlKey && !e.metaKey) return;
+    if (!ligado || (!e.ctrlKey && !e.metaKey)) return;
     e.preventDefault();
     const p = noPalco(e);
     escalar(k * Math.exp(-entre(e.deltaY, -50, 50) / 100), p.x, p.y);
@@ -96,6 +98,7 @@ export function criarZoom(palco, mapa, aoMudar) {
     passo: (fator) => escalar(k * fator, palco.clientWidth / 2, palco.clientHeight / 2, true),
     inteiro: () => aplicar(0, 0, 1, true),
     enquadrar,
+    ligar: (sim) => { ligado = sim; },
     estado: () => ({ x, y, k }),
   };
 }

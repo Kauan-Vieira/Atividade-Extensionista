@@ -104,7 +104,9 @@ Os testes também rodam automaticamente no GitHub Actions a cada push e pull req
 │       └── bairros_curitiba.geojson   # Contorno dos bairros (IPPUC)
 ├── site/                      # Site novo, em construção (HTML, CSS e JS)
 │   ├── index.html, estilo.css
-│   ├── app.js                 # Página do mapa: ficha, links e compartilhamento
+│   ├── app.js                 # Liga as partes: desenho, escolha de bairro, links
+│   ├── vistas.js              # Ranking, regionais e mudança desde 2017
+│   ├── ficha.js               # Textos da ficha e da comparação
 │   ├── busca.js, zoom.js      # Campo de busca e zoom do mapa
 │   ├── dados.json, copa*.webp # Gerados por scripts/gerar_site.py
 │   └── DESIGN.md              # Identidade visual e decisões de design

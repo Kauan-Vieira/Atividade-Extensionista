@@ -4,21 +4,21 @@ const simples = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowe
 
 /**
  * Liga o campo à lista. `itens` são { nome, detalhe, cor }; `aoEscolher` recebe
- * o índice do item, ou -1 quando a pessoa limpa o campo.
+ * o índice do item, ou -1 quando a pessoa limpa o campo. `exceto` fica fora da lista.
  */
-export function criarBusca({ campo, lista, limpar, aviso, itens, aoEscolher }) {
+export function criarBusca({ campo, lista, limpar, aviso, itens, aoEscolher, exceto = -1 }) {
   const chaves = itens.map((item) => simples(item.nome));
   let achados = [], ativo = -1, escolhido = -1;
 
   lista.innerHTML = itens.map((item, i) =>
-    `<li role="option" id="opcao-${i}" data-i="${i}" aria-selected="false" style="--cor:${item.cor}"><i></i><span>${item.nome}</span><b>${item.detalhe}</b></li>`).join("");
+    `<li role="option" id="${lista.id}-${i}" data-i="${i}" aria-selected="false" style="--cor:${item.cor}"><i></i><span>${item.nome}</span><b>${item.detalhe}</b></li>`).join("");
   const opcoes = [...lista.children];
 
   function filtrar(texto) {
     const t = simples(texto);
     // Primeiro os nomes que começam com o texto, depois os que têm uma palavra assim, depois o resto
     const peso = (c) => (c.startsWith(t) ? 0 : c.includes(" " + t) ? 1 : c.includes(t) ? 2 : 3);
-    achados = chaves.map((c, i) => [peso(c), i]).filter(([p]) => p < 3).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, i]) => i);
+    achados = chaves.map((c, i) => [peso(c), i]).filter(([p, i]) => p < 3 && i !== exceto).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, i]) => i);
     opcoes.forEach((o) => { o.hidden = true; });
     achados.forEach((i) => { opcoes[i].hidden = false; lista.append(opcoes[i]); });
     aviso.textContent = achados.length ? "" : `Nenhum bairro de Curitiba com “${texto.trim()}”. Confira a grafia.`;

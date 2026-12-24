@@ -54,13 +54,13 @@ label { display: block; margin-bottom: 6px; font-weight: 600; }
 .busca input { width: 100%; height: 48px; padding: 0 48px; border: 0; border-radius: var(--raio); background: #f7f8f5; color: inherit; font: inherit; text-overflow: ellipsis; }
 .busca input::placeholder { color: #55625b; opacity: 1; }
 .busca button { position: absolute; right: 2px; top: 2px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; }
-#opcoes { position: absolute; z-index: 4; inset: calc(100% + 6px) 0 auto; max-height: min(320px, 45svh); margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; list-style: none; border-radius: var(--raio); background: #f7f8f5; box-shadow: 0 10px 32px rgb(0 0 0 / .32); }
-#opcoes li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
-#opcoes li:hover { background: #e9ede8; }
-#opcoes li[aria-selected=true] { background: #d5e3da; }
-#opcoes i { flex: none; width: 14px; height: 14px; border-radius: 4px; background: var(--cor); }
-#opcoes span { flex: 1; }
-#opcoes b { font-weight: 500; font-variant-numeric: tabular-nums; }
+#opcoes, #opcoes-par { position: absolute; z-index: 4; inset: calc(100% + 6px) 0 auto; max-height: min(320px, 45svh); margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; list-style: none; border-radius: var(--raio); background: #f7f8f5; box-shadow: 0 10px 32px rgb(0 0 0 / .32); }
+[role=listbox] li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+[role=listbox] li:hover { background: #e9ede8; }
+[role=listbox] li[aria-selected=true] { background: #d5e3da; }
+[role=listbox] i { flex: none; width: 14px; height: 14px; border-radius: 4px; background: var(--cor); }
+[role=listbox] span { flex: 1; }
+[role=listbox] b { font-weight: 500; font-variant-numeric: tabular-nums; }
 .aviso { max-width: 420px; min-height: 24px; margin: 4px 0 0; font-size: 15px; }
 
 /* --- Bairros com menos árvores (some quando há um bairro escolhido) --- */
@@ -95,11 +95,29 @@ label { display: block; margin-bottom: 6px; font-weight: 600; }
 .acao { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 18px; border-radius: var(--raio); background: var(--alerta); color: #17201c; font-weight: 650; text-decoration: none; transition: background .2s; }
 .acao:hover { background: #ecb548; }
 #ficha .link { margin-top: 10px; font-size: 14px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+#ficha .link:empty { display: none; }
+.acoes .compartilhar { padding: 8px 12px; }
+.cancelar { min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+#ficha .escolha { margin-top: 16px; }
+.para-cima #opcoes-par { inset: auto 0 calc(100% + 6px); max-height: min(240px, 35svh); }
+#ficha h2 + .situacao { margin-top: 6px; line-height: 1.35; }
+.par { margin: 0; padding: 0; list-style: none; }
+.par li { margin-top: 18px; }
+.par .nome { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; }
+.par strong { font-size: 26px; font-weight: 750; }
+.par .regua { margin: 6px 0; }
+.par .regua b::after { content: none; }
+#ficha .par .tempo { margin: 0; }
 .fechar { display: none; }
 @keyframes cresce { from { transform: scaleX(0); } }
 
 .mapa { position: relative; grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; padding: clamp(16px, 3vh, 32px) max(3vw, 16px) 16px; }
-.legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; margin: 0 0 16px; padding: 0; list-style: none; font-size: 15px; }
+.vistas { display: flex; align-self: center; width: min(100%, 480px); padding: 3px; border: 1px solid var(--linha); border-radius: calc(var(--raio) + 3px); }
+.vistas button { flex: 1 1 auto; min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--raio); background: none; color: inherit; font: inherit; font-weight: 550; cursor: pointer; transition: background .2s, color .2s; }
+.vistas button:hover { background: var(--linha); }
+.vistas button[aria-pressed=true] { background: var(--araucaria); color: var(--sobre-araucaria); }
+.achado { align-self: center; max-width: 66ch; min-height: 3em; margin: 12px 0; text-align: center; text-wrap: balance; }
+.legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; margin: 0 0 14px; padding: 0; list-style: none; font-size: 15px; }
 .legenda li { display: flex; align-items: center; gap: 8px; }
 .legenda i { width: 16px; height: 16px; border-radius: 4px; background: var(--cor); }
 .legenda span { color: var(--basalto-suave); }
@@ -117,15 +135,24 @@ label { display: block; margin-bottom: 6px; font-weight: 600; }
 .espera { color: var(--basalto-suave); }
 
 /* O desenho tem três camadas: chão (cor do status), copa das árvores e divisas */
-.cidade { --zoom: 1; transform-origin: 0 0; user-select: none; -webkit-user-select: none; container-type: size; position: relative; height: min(calc(100svh - 170px), 1100px); min-height: 480px; aspect-ratio: var(--proporcao); }
+.cidade { --zoom: 1; transform-origin: 0 0; user-select: none; -webkit-user-select: none; container-type: size; position: relative; height: min(calc(100svh - 270px), 1100px); min-height: 520px; aspect-ratio: var(--proporcao); }
 .cidade > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cidade svg { overflow: visible; }
 .cidade.voando { transition: transform .7s var(--suave); }
 .ampliado .notas { display: none; }
-.chao path { fill: var(--cor); }
+.chao path { fill: var(--cor); stroke: var(--calcario); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .copa { background: var(--copa); -webkit-mask: url(copa.webp) 0 0 / 100% 100% no-repeat; mask: url(copa.webp) 0 0 / 100% 100% no-repeat; pointer-events: none; animation: brota 1.2s var(--suave); }
 @keyframes brota { from { opacity: 0; } }
-.divisas path { fill: var(--calcario); fill-opacity: 0; stroke: var(--calcario); stroke-width: calc(1.5px / var(--zoom)); vector-effect: non-scaling-stroke; cursor: pointer; transition: fill-opacity .25s; }
+/* Os contornos saem do mapa em onda, do menos ao mais arborizado */
+.cidade path { transition: transform .9s cubic-bezier(.5, 0, .1, 1) calc(var(--ordem, 0) * 7ms), fill-opacity .25s, stroke-opacity .3s .9s; }
+.cidade.sem-onda path { transition: fill-opacity .25s; }
+.copa { transition: opacity .5s .9s; }
+.fora-do-mapa .copa { opacity: 0; transition: opacity .2s; }
+/* Fora do mapa as formas podem se cobrir: só o chão desenha o contorno, na ordem certa */
+.fora-do-mapa .divisas path:not(.atual) { stroke-opacity: 0; transition: transform .9s cubic-bezier(.5, 0, .1, 1) calc(var(--ordem, 0) * 7ms), fill-opacity .25s; }
+.fora-do-mapa .sem-onda .divisas path:not(.atual) { transition: none; }
+.fora-do-mapa .notas, .fora-do-mapa ~ .controles { display: none; }
+.divisas path { fill: var(--calcario); fill-opacity: 0; stroke: var(--calcario); stroke-width: calc(1.5px / var(--zoom)); vector-effect: non-scaling-stroke; cursor: pointer; }
 .divisas.focado path { fill-opacity: .68; }
 .divisas path:hover { fill-opacity: 0; }
 .divisas path.atual { fill-opacity: 0; stroke: var(--basalto); stroke-width: calc(2.5px / var(--zoom)); }
@@ -136,12 +163,34 @@ label { display: block; margin-bottom: 6px; font-weight: 600; }
 .notas text { fill: var(--basalto); font-weight: 700; }
 .notas tspan + tspan { font-weight: 400; fill: var(--basalto-suave); }
 
+/* Eixos das outras vistas, em pixels do palco */
+.eixo { position: absolute; inset: 0; pointer-events: none; font-size: 14px; }
+.eixo.surge { animation: brota .5s .5s backwards; }
+.eixo .traco { position: absolute; top: 24px; bottom: 0; border-left: 1px solid var(--linha); }
+.eixo .tracos { position: absolute; inset: 0 0 auto; }
+.eixo .traco span { position: absolute; top: -24px; transform: translateX(-50%); white-space: nowrap; color: var(--basalto-suave); }
+.eixo .traco.forte { border-left: 2px solid var(--basalto); }
+.eixo .traco.forte span { color: var(--basalto); font-weight: 700; }
+.eixo .faixa { position: absolute; left: max(3vw, 16px); right: max(3vw, 16px); border-top: 1px solid var(--linha); }
+.eixo .faixa span { position: absolute; left: 0; top: 1px; padding-right: 6px; line-height: 17px; background: var(--calcario); }
+.eixo .media { position: absolute; border-left: 3px solid var(--basalto); transform: translateX(-1.5px); }
+.eixo .pe { position: absolute; margin: 0; padding-top: 8px; border-top: 1px solid var(--linha); color: var(--basalto-suave); line-height: 1.3; }
+
 /* Mapa pequeno demais: as notas ficariam ilegíveis */
-@container (max-height: 660px) { .notas { display: none; } }
+@container (max-height: 600px) { .notas { display: none; } }
 @media (max-width: 1150px) { .notas { display: none; } }
 
 #dica { position: fixed; z-index: 3; left: 0; top: 0; padding: 6px 10px; border-radius: 6px; background: var(--basalto); color: var(--calcario); font-size: 14px; line-height: 1.3; pointer-events: none; white-space: nowrap; }
 #dica b { display: block; }
+
+/* --- Tabela com todos os bairros --- */
+.tabela { padding: 8px max(3vw, 16px); border-top: 1px solid var(--linha); }
+summary { width: fit-content; padding: 12px 0; font-weight: 600; cursor: pointer; }
+.rolagem { overflow-x: auto; margin-bottom: 24px; }
+table { width: 100%; max-width: 900px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 16px 9px 0; border-bottom: 1px solid var(--linha); text-align: left; }
+th { font-size: 14px; font-weight: 600; color: var(--basalto-suave); }
+td i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 3px; background: var(--cor); }
 
 footer { padding: 24px max(3vw, 16px) 32px; border-top: 1px solid var(--linha); color: var(--basalto-suave); font-size: 14px; }
 footer p { margin: 0 0 8px; max-width: 100ch; }
@@ -154,7 +203,18 @@ footer p { margin: 0 0 8px; max-width: 100ch; }
   .busca, .aviso { max-width: none; }
   .destaques { padding-top: 24px; }
   .destaques ol { max-width: none; }
-  .legenda { flex-direction: column; gap: 2px; }
+  .palco.fora-do-mapa { min-height: 620px; }
+  .legenda { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 6px 28px; }
+  .legenda li { align-items: baseline; flex-wrap: wrap; gap: 0 6px; line-height: 1.35; }
+  .legenda span { flex-basis: 100%; padding-left: 22px; }
+  .legenda i { align-self: center; }
+  .achado { min-height: 4.5em; margin: 10px 0; text-align: left; align-self: start; }
+  .eixo { font-size: 13px; }
+  .acoes { gap: 8px; }
+  .acoes button, .acao { padding: 8px 12px; }
+  .par li { margin-top: 8px; }
+  .par .nome { font-size: 16px; }
+  .par strong { font-size: 20px; }
   .cidade { height: auto; min-height: 0; width: min(100%, 460px); }
   #ficha { position: fixed; z-index: 2; inset: auto 0 0; max-width: none; margin: 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--araucaria); border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgb(0 0 0 / .28); animation: sobe .35s var(--suave); }
   #ficha h2 { font-size: 20px; padding-right: 48px; }
@@ -167,8 +227,8 @@ footer p { margin: 0 0 8px; max-width: 100ch; }
   .acao { flex: 1; justify-content: center; line-height: 1.2; }
   .fechar { display: grid; place-items: center; position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer; }
   /* Espaço para rolar o mapa e o rodapé acima da gaveta */
-  body.com-ficha { padding-bottom: 350px; }
-  .com-ficha .controles { bottom: 354px; }
+  body.com-ficha { padding-bottom: calc(var(--gaveta, 340px) + 16px); }
+  .com-ficha .controles { bottom: calc(var(--gaveta, 340px) + 16px); }
 }
 @keyframes sobe { from { transform: translateY(100%); } }
 

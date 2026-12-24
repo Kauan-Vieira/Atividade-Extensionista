@@ -62,15 +62,21 @@ def projecao(feats):
     return (lambda lon, lat: ((lon - oeste) * fator * escala, (norte - lat) * escala)), altura
 
 
-def centro(anel):
-    """Centroide do polígono (fórmula do cadarço)."""
+def area_e_centro(anel):
+    """Área e centroide do polígono (fórmula do cadarço), nas unidades do desenho."""
     area = cx = cy = 0
     for (x0, y0), (x1, y1) in zip(anel, anel[1:]):
         c = x0 * y1 - x1 * y0
         area += c
         cx += (x0 + x1) * c
         cy += (y0 + y1) * c
-    return [round(cx / (3 * area)), round(cy / (3 * area))]
+    return abs(area / 2), [round(cx / (3 * area)), round(cy / (3 * area))]
+
+
+def cobertura_total(bairros, areas):
+    """Cobertura de um conjunto de bairros. Pesa pela área: bairro grande conta mais que pequeno."""
+    total = sum(areas[b["nome"]] for b in bairros)
+    return round(sum(b["cobertura"] * areas[b["nome"]] for b in bairros) / total, 1)
 
 
 def montar_dados():
@@ -81,10 +87,12 @@ def montar_dados():
     historico = pd.read_csv(ARQ_HISTORICO).pivot(index="NOME", columns="ano", values="vegetacao")
     projetar, altura = projecao(feats)
 
-    bairros = []
+    bairros, areas = [], {}
     for f in feats:
         nome = f["properties"]["nome"]
         aneis = [[projetar(*p) for p in anel] for anel in f["geometry"]["coordinates"]]
+        area, meio = area_e_centro(aneis[0])
+        areas[nome_legivel(nome)] = area
         bairros.append({
             "nome": nome_legivel(nome),
             "regional": nome_legivel(f["properties"]["regional"].removeprefix("REGIONAL ")),
@@ -92,14 +100,18 @@ def montar_dados():
             "status": definir_status(cobertura[nome]),
             "posicao": int(posicao[nome]),
             "vegetacao": [float(v) for v in historico.loc[nome]],
-            "centro": centro(aneis[0]),
+            "centro": meio,
             "contorno": "".join("M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in anel[:-1]) + "Z" for anel in aneis),
         })
     bairros.sort(key=lambda b: sem_acento(b["nome"]))
+    regionais = [{"nome": r, "cobertura": cobertura_total([b for b in bairros if b["regional"] == r], areas)}
+                 for r in sorted({b["regional"] for b in bairros})]
     return {
         "largura": LARGURA, "altura": altura, "meta": META,
         "ano_cobertura": fontes["cobertura_arborea"]["ano"],
         "anos_vegetacao": [int(a) for a in historico.columns],
+        "cobertura_cidade": cobertura_total(bairros, areas),
+        "regionais": sorted(regionais, key=lambda r: r["cobertura"]),
         "bairros": bairros,
     }
 
