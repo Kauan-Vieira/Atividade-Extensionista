@@ -9,11 +9,11 @@ GeoTIFF), então cada ano leva poucos segundos.
 """
 import argparse
 import json
-import re
 import sys
 from datetime import date
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 import pandas as pd
 
@@ -26,7 +26,9 @@ ARQ_FONTES = PASTA_DADOS / "fontes.json"
 # MapBiomas, coleção de 10 m (imagens Sentinel-2)
 MAPBIOMAS_BUCKET = "https://storage.googleapis.com/mapbiomas-public"
 MAPBIOMAS_PASTA = "initiatives/brasil/lulc_10m/collection4/coverage/brazil_coverage/"
-MAPBIOMAS_ARQUIVO = re.compile(r"brazil_coverage-col4_10m_(\d{4})\.tif$")
+PRIMEIRO_ANO = 2017
+# Cada ano sai no segundo semestre do ano seguinte. Passando disso, algo mudou na fonte
+ATRASO_MAX = 2
 # Classes de vegetação da legenda do MapBiomas: formações florestais, savânicas,
 # campestres e áreas úmidas, silvicultura, pastagem e mosaico de usos
 MAPBIOMAS_VEGETACAO = [3, 4, 5, 6, 9, 11, 12, 15, 21, 49, 50]
@@ -51,12 +53,32 @@ def carregar_contornos():
     return [f["properties"]["nome"] for f in feats], [f["geometry"] for f in feats]
 
 
-def listar_anos_mapbiomas():
-    """Anos disponíveis no MapBiomas, lidos da listagem pública do bucket."""
-    with urlopen(f"{MAPBIOMAS_BUCKET}/?prefix={MAPBIOMAS_PASTA}&delimiter=/", timeout=60) as r:
-        xml = r.read().decode()
-    chaves = re.findall(r"<Key>([^<]+)</Key>", xml)
-    return sorted(int(m.group(1)) for k in chaves if (m := MAPBIOMAS_ARQUIVO.search(k)))
+def url_mapbiomas(ano):
+    return f"{MAPBIOMAS_BUCKET}/{MAPBIOMAS_PASTA}brazil_coverage-col4_10m_{ano}.tif"
+
+
+def mapa_disponivel(ano):
+    """O MapBiomas responde 403 tanto para arquivo fechado quanto para arquivo que não existe."""
+    try:
+        with urlopen(Request(url_mapbiomas(ano), method="HEAD"), timeout=60):
+            return True
+    except HTTPError as erro:
+        if erro.code in (403, 404):
+            return False
+        raise
+
+
+def procurar_anos_novos(ja_coletados, ano_atual):
+    """Anos publicados que ainda não temos, e se o MapBiomas está com os mapas abertos.
+
+    Um ano que já coletamos serve de referência: se nem ele abre, o acesso está fechado
+    e não dá para saber se saiu ano novo.
+    """
+    if ja_coletados and not mapa_disponivel(max(ja_coletados)):
+        return [], False
+    faltam = [a for a in range(PRIMEIRO_ANO, ano_atual + 1) if a not in ja_coletados]
+    novos = [a for a in faltam if mapa_disponivel(a)]
+    return novos, bool(ja_coletados or novos)
 
 
 def porcentagem_por_bairro(url, classes, nomes, geoms):
@@ -102,14 +124,22 @@ def validar_ano(valores, anterior=None):
 def atualizar_historico(nomes, geoms):
     historico = pd.read_csv(ARQ_HISTORICO) if ARQ_HISTORICO.exists() else pd.DataFrame(columns=["NOME", "ano", "vegetacao"])
     ja_coletados = set(historico["ano"].astype(int))
-    novos = [a for a in listar_anos_mapbiomas() if a not in ja_coletados]
+    ano_atual = date.today().year
+    novos, aberto = procurar_anos_novos(ja_coletados, ano_atual)
     if not novos:
-        print("Histórico já está atualizado.")
+        situacao = "Histórico já está atualizado." if aberto else (
+            "O MapBiomas está com o download dos mapas fechado (erro 403). "
+            "Os dados que já temos continuam valendo.")
+        ultimo = max(ja_coletados, default=0)
+        if ano_atual - ultimo > ATRASO_MAX:
+            sys.exit(f"{situacao}\nO último ano que temos é {ultimo}, e já deveria haver outro. "
+                     "Confira em https://brasil.mapbiomas.org/downloads/ se os arquivos mudaram de endereço.")
+        # "::warning::" vira um aviso amarelo na página da execução no GitHub
+        print(situacao if aberto else f"::warning title=MapBiomas fora do ar::{situacao}")
         return []
 
     for ano in novos:
-        url = f"{MAPBIOMAS_BUCKET}/{MAPBIOMAS_PASTA}brazil_coverage-col4_10m_{ano}.tif"
-        valores = porcentagem_por_bairro(url, MAPBIOMAS_VEGETACAO, nomes, geoms)
+        valores = porcentagem_por_bairro(url_mapbiomas(ano), MAPBIOMAS_VEGETACAO, nomes, geoms)
         anteriores = historico[historico["ano"] == ano - 1].set_index("NOME")["vegetacao"]
         problemas = validar_ano(valores, anteriores.reindex(valores.index) if not anteriores.empty else None)
         if problemas:

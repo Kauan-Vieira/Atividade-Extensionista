@@ -190,7 +190,11 @@ O workflow `Atualizar dados de vegetação` roda no dia 3 de cada mês e confere
 3. roda os testes;
 4. abre um pull request com os dados novos e um resumo do que mudou.
 
-Nada vai para o ar sem alguém revisar e fazer o merge. Para rodar na mão: aba **Actions > Atualizar dados de vegetação > Run workflow**, ou no computador:
+Nada vai para o ar sem alguém revisar e fazer o merge.
+
+Se o MapBiomas estiver com o download fechado, como desde novembro de 2026, a execução termina com um aviso amarelo e tenta de novo no mês seguinte. Ela só falha quando um ano novo já deveria ter saído e não foi encontrado: aí é hora de conferir se os arquivos mudaram de endereço.
+
+Para rodar na mão: aba **Actions > Atualizar dados de vegetação > Run workflow**, ou no computador:
 
 ```Bash
 pip install -r requirements-coleta.txt
