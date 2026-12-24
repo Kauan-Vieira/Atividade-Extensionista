@@ -1,6 +1,6 @@
 /**
  * Recebe as sugestões de plantio do site e grava na planilha onde este script está.
- * Como instalar: README, seção "Ligando o formulário do site à planilha".
+ * Como instalar: docs/formulario.md.
  *
  * Só pede acesso a esta planilha, e a nenhuma outra:
  * @OnlyCurrentDoc
