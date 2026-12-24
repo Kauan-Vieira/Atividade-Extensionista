@@ -5,7 +5,7 @@
  * Só pede acesso a esta planilha, e a nenhuma outra:
  * @OnlyCurrentDoc
  */
-const CABECALHO = ["Data e hora", "Bairro", "Endereço", "Motivo"]; // igual a src/planilha.py
+const CABECALHO = ["Data e hora", "Bairro", "Endereço", "Motivo"];
 const TAMANHO_MAXIMO = { bairro: 60, endereco: 200, motivo: 1000 };
 const MAXIMO_POR_HORA = 300; // freio contra robôs: o endereço do script é público
 const FUSO = "America/Sao_Paulo";
@@ -23,7 +23,7 @@ function doPost(e) {
     return responder({ ok: false, erro: "formato" });
   }
   const ler = (campo) => String(dados[campo] || "").trim().slice(0, TAMANHO_MAXIMO[campo]);
-  const bairro = ler("bairro").toUpperCase(); // o app antigo grava assim
+  const bairro = ler("bairro").toUpperCase(); // como já está na planilha
   const endereco = ler("endereco");
   if (!bairro || !endereco) return responder({ ok: false, erro: "incompleto" });
 

@@ -17,4 +17,4 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: playwright install --with-deps chromium
       - run: pytest -v
-      - run: node --test tests/planilha.test.mjs
+      - run: node --test tests/planilha/planilha.test.mjs

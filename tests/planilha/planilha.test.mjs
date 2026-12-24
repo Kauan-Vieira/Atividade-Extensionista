@@ -5,7 +5,7 @@ import { instalar } from "./google_falso.mjs";
 
 const sugestao = { id: "a1", bairro: "Água Verde", endereco: " Rua das Flores, 100 ", motivo: "Sem sombra" };
 
-test("grava a sugestão com cabeçalho, no formato do app antigo", () => {
+test("grava a sugestão com cabeçalho, no formato que a planilha já usa", () => {
   const google = instalar();
   assert.deepEqual(google.receber(sugestao), { ok: true });
   assert.deepEqual(google.linhas, [

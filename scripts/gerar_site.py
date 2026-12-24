@@ -1,29 +1,21 @@
 """Prepara os arquivos de dados do site (pasta site/) a partir dos dados dos bairros.
 
 Uso:
-    python scripts/gerar_site.py          # site/dados.json: contornos, cobertura e histórico
-    python scripts/gerar_site.py --copa   # também refaz as imagens da copa das árvores vista
-                                          # do satélite (precisa das bibliotecas de requirements-coleta.txt)
+    python -m scripts.gerar_site          # site/dados.json: contornos, cobertura e histórico
+    python -m scripts.gerar_site --copa   # também refaz as imagens da copa das árvores vista
+                                          # do satélite (precisa das bibliotecas de requirements.txt)
 """
 import argparse
 import json
 import math
-import sys
 import unicodedata
-from pathlib import Path
 
 import pandas as pd
 
-RAIZ = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(RAIZ))
-
-from scripts.coletar_cobertura import (  # noqa: E402
-    ARQ_BAIRROS, ARQ_CONTORNOS, ARQ_FONTES, ARQ_HISTORICO, GDAL, WORLDCOVER_ARVORES, WORLDCOVER_URL,
+from scripts.config import (
+    ARQ_BAIRROS, ARQ_CONTORNOS, ARQ_COPA, ARQ_COPA_DETALHE, ARQ_DADOS, ARQ_FONTES, ARQ_HISTORICO,
+    GDAL, WORLDCOVER_ARVORES, WORLDCOVER_URL,
 )
-
-ARQ_DADOS = RAIZ / "site" / "dados.json"
-ARQ_COPA = RAIZ / "site" / "copa.webp"
-ARQ_COPA_DETALHE = RAIZ / "site" / "copa-detalhe.webp"  # carregada só quando alguém aproxima o mapa
 
 META = 30        # regra 3-30-300: pelo menos 30% de copa por bairro
 LARGURA = 1000   # largura do desenho do mapa; a altura sai da proporção da cidade

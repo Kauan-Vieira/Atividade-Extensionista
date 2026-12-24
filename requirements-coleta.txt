@@ -1,4 +1,0 @@
-# Bibliotecas do robô de coleta (scripts/coletar_cobertura.py e scripts/gerar_site.py)
-pandas==3.0.5
-rasterio==1.5.2
-pillow==13.0.0
