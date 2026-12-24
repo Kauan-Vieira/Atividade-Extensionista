@@ -1,205 +1,111 @@
-# 🍃 Curitiba Verde - Mapa Interativo das Áreas Verdes de Curitiba
+# Curitiba Verde
 
-![Status](https://img.shields.io/badge/Status-Concluído-success)
-![Python](https://img.shields.io/badge/Python-3.12-blue)
-![Testes](https://github.com/Kauan-Vieira/curitiba.verde/actions/workflows/testes.yml/badge.svg)
-![Streamlit](https://img.shields.io/badge/Streamlit-Framework-FF4B4B)
+[![Testes](https://github.com/Kauan-Vieira/curitiba.verde/actions/workflows/testes.yml/badge.svg)](https://github.com/Kauan-Vieira/curitiba.verde/actions/workflows/testes.yml)
 
-![Mapa de Curitiba com os bairros coloridos conforme a quantidade de árvores](site/capa.jpg)
+Mapa da cobertura de árvores dos 75 bairros de Curitiba, calculada a partir de imagens de satélite. Cada bairro é comparado com a meta de 30% de copa da regra 3-30-300, e qualquer pessoa pode sugerir um lugar para plantar.
 
-## 📌 Sobre o Projeto
-O **Curitiba Verde** mostra quantas árvores tem cada um dos 75 bairros de Curitiba e recebe sugestões de onde plantar mais. É uma Atividade Extensionista: o objetivo é facilitar o acesso à informação sobre as árvores da cidade e ouvir a comunidade.
+**[Abrir o site](https://kauan-vieira.github.io/curitiba.verde/)**
 
-🌐 **Site:** https://kauan-vieira.github.io/curitiba.verde/
+[![Página inicial: o mapa de Curitiba com os bairros coloridos conforme a cobertura de árvores](docs/site.jpg)](https://kauan-vieira.github.io/curitiba.verde/)
 
-O projeto tem duas versões:
-- **`site/`**, a versão atual: um site estático. É a que está no ar.
-- **`app.py`**, a primeira versão, em Streamlit. Não está mais publicada, mas ainda roda no computador.
+O projeto é uma atividade extensionista. Os dados sobre a vegetação da cidade são públicos, mas estão em arquivos de satélite difíceis de abrir e de interpretar. O site traduz esses arquivos em uma resposta simples para quem mora em Curitiba: quanto do meu bairro é coberto por árvores? Em 48 dos 75 bairros, menos do que o recomendado.
 
-## ✨ O que o site faz
-- **Mapa com as árvores de verdade:** cada bairro na cor do status e, por cima, a copa das árvores vista por satélite. Tem zoom e busca por nome.
-- **Quatro formas de ver:** mapa, ranking, regionais e mudança desde 2017.
-- **Comparação:** dois bairros lado a lado. Cada bairro e cada par têm um link próprio.
-- **Sugestão de plantio:** formulário ligado a uma planilha do Google Sheets.
-- **Acessível:** funciona só pelo teclado, com leitor de tela, em alto contraste e com daltonismo. Tem temas claro e escuro.
+## Funcionalidades
 
-## 🛠️ Tecnologias Utilizadas
-- **Site:** HTML, CSS e JavaScript, sem framework nem etapa de build.
-- **Dados:** [Python](https://www.python.org/) e [Pandas](https://pandas.pydata.org/), a partir de imagens de satélite.
-- **Sugestões:** Google Sheets e Apps Script.
-- **Testes:** pytest, [Playwright](https://playwright.dev/python/) e axe.
-- **Primeira versão:** [Streamlit](https://streamlit.io/) e [Plotly Express](https://plotly.com/python/).
+- Mapa com zoom e busca por bairro, com a copa das árvores desenhada sobre cada um
+- Ranking dos bairros, cobertura por regional e variação da vegetação desde 2017
+- Comparação entre dois bairros, com link próprio para compartilhar
+- Formulário de sugestão de plantio, gravado em uma planilha do Google
+- Navegação por teclado, suporte a leitor de tela e temas claro e escuro
 
-## 🚀 Como rodar o projeto localmente
+## Como funciona
 
-Clone o repositório e entre na pasta:
+O site é estático, em HTML, CSS e JavaScript, sem framework nem etapa de build. Scripts em Python calculam a cobertura de cada bairro e geram o arquivo `site/dados.json`, que o navegador usa para desenhar o mapa.
+
+As sugestões vão para a planilha por meio de um Google Apps Script. O código do site não contém senhas, e o formulário não pede dados pessoais.
+
+## Executando localmente
+
+O site precisa apenas de um servidor de arquivos. Com o Python instalado:
 
 ```bash
 git clone https://github.com/Kauan-Vieira/curitiba.verde.git
-```
-```bash
 cd curitiba.verde
-```
-
-### 🗺️ Site
-
-Não precisa instalar nada além do Python:
-
-```bash
 python -m http.server 8000 --directory site
 ```
-Abra http://localhost:8000. Se os dados dos bairros mudarem, rode `python scripts/gerar_site.py` para atualizar o site.
 
-### 📊 App em Streamlit
+Depois, abra <http://localhost:8000>. O formulário local também grava na planilha real.
 
-Crie e ative um ambiente virtual (Windows):
+## Testes
 
-```bash
-python -m venv .venv
-```
-```bash
-.\.venv\Scripts\activate
-```
-Instale as dependências e execute:
-
-```bash
-pip install -r requirements.txt
-```
-```bash
-streamlit run app.py
-```
-
-### 📝 Ligando o app em Streamlit à planilha
-
-Sem esta configuração o app funciona normalmente, mas o formulário avisa que o envio ainda não está configurado.
-
-1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto e ative a **Google Sheets API**.
-2. Em **IAM e administrador > Contas de serviço**, crie uma conta de serviço. Na aba **Chaves**, adicione uma chave do tipo **JSON** e baixe o arquivo.
-3. Crie uma planilha no Google Sheets e **compartilhe** com o e-mail da conta de serviço (o `client_email` do JSON), com permissão de **Editor**.
-4. Copie `.streamlit/secrets.toml.example` para `.streamlit/secrets.toml` e preencha com o link da planilha e os dados do JSON.
-5. Se for publicar no Streamlit Cloud, cole o mesmo conteúdo em **Manage app > Settings > Secrets**.
-
-O arquivo `secrets.toml` está no `.gitignore`: **nunca** envie as credenciais para o GitHub.
-
-### 🌱 Ligando o formulário do site à planilha
-
-O site novo não guarda senha nenhuma. Quem grava é um script do Google (Apps Script) que fica dentro da planilha. Pode ser a mesma planilha do app: as sugestões ficam juntas, na primeira aba.
-
-1. Abra a planilha e vá em **Extensões > Apps Script**.
-2. Apague o que estiver no editor, cole todo o conteúdo de `planilha/Codigo.gs` e salve.
-3. Clique em **Implantar > Nova implantação** e escolha o tipo **App da Web**.
-4. Em **Executar como**, deixe **Eu**. Em **Quem pode acessar**, escolha **Qualquer pessoa**. Clique em **Implantar**.
-5. Autorize o acesso. O Google avisa que o app não foi verificado, porque o script é seu: **Avançado > Acessar o projeto**.
-6. Copie o **URL do app da Web**, que termina em `/exec`. Ao abrir no navegador, ele responde que o script está no ar.
-7. Cole o endereço em `ENVIO`, no arquivo `site/envio.js`, e [publique o site](#-publicando-o-site) de novo.
-8. Envie uma sugestão de teste pelo site e confira a linha na planilha.
-
-O endereço é público e serve só para enviar: ninguém lê a planilha por ele. Se mudar o script depois, use **Implantar > Gerenciar implantações > Editar > Nova versão**, para o endereço continuar o mesmo.
-
-### 🚢 Publicando o site
-
-O GitHub Pages hospeda de graça, e nada vai ao ar sozinho:
-
-1. Junte o código à branch `main`.
-2. No repositório, vá em **Settings > Pages** e, em **Source**, escolha **GitHub Actions**. Só precisa uma vez.
-3. Vá em **Actions > Publicar site > Run workflow**. O endereço aparece no fim da execução.
-
-Para hospedar em outro lugar, gere a pasta pronta e envie o conteúdo dela:
-
-```bash
-python scripts/preparar_publicacao.py https://endereco-do-site/ pasta-pronta
-```
-
-Para o Google encontrar o site mais rápido, cadastre o endereço no [Search Console](https://search.google.com/search-console) e envie o `sitemap.xml`.
-
-### 🧪 Rodando os testes
-
-Na primeira vez, instale as bibliotecas e o navegador dos testes:
+Os testes cobrem os cálculos, o site no navegador (com verificação de acessibilidade) e o script da planilha. Este último precisa do Node.js.
 
 ```bash
 pip install -r requirements-dev.txt
-```
-```bash
 playwright install chromium
-```
-Depois:
-
-```bash
 pytest
-```
-```bash
 node --test tests/planilha.test.mjs
 ```
-O segundo testa o script da planilha e precisa do Node.js. Tudo roda sozinho no GitHub Actions a cada push na `main` e em cada pull request.
 
-## 📁 Estrutura de Arquivos
+Eles também rodam no GitHub Actions a cada pull request e a cada push na `main`.
 
-```
-├── app.py                     # Entrada do app: configuração, CSS e navegação entre páginas
-├── paginas/
-│   ├── mapa.py                # Mapa dos bairros, seleção e cards de métricas
-│   ├── sugestoes.py           # Formulário de sugestão de plantio
-│   └── sobre.py               # Sobre o projeto, legenda das cores e fontes
-├── src/
-│   ├── dados.py               # Leitura dos dados, status e paleta de cores
-│   ├── planilha.py            # Gravação das sugestões no Google Sheets
-│   └── Dados-Bairros/
-│       ├── bairros_curitiba.csv       # Cobertura de árvores por bairro (WorldCover)
-│       ├── historico_vegetacao.csv    # Vegetação por bairro e ano (MapBiomas)
-│       ├── fontes.json                # Fonte e data de cada cálculo
-│       └── bairros_curitiba.geojson   # Contorno dos bairros (IPPUC)
-├── site/                      # Site novo (HTML, CSS e JS)
-│   ├── index.html, sobre.html, estilo.css
-│   ├── app.js                 # Liga as partes: desenho, escolha de bairro, links
-│   ├── vistas.js              # Ranking, regionais e mudança desde 2017
-│   ├── ficha.js               # Textos da ficha e da comparação
-│   ├── sugestao.js            # Formulário de plantio: erros, envio e confirmação
-│   ├── envio.js               # Endereço do script da planilha
-│   ├── busca.js, zoom.js      # Campo de busca e zoom do mapa
-│   ├── dados.json, copa*.webp # Gerados por scripts/gerar_site.py
-│   ├── capa.jpg, icone.png    # Gerados por scripts/gerar_capa.py
-│   └── DESIGN.md              # Identidade visual e decisões de design
-├── planilha/Codigo.gs         # Script do Google que grava as sugestões do site
-├── scripts/coletar_cobertura.py  # Coleta dos dados de satélite
-├── scripts/gerar_site.py      # Prepara os dados do site
-├── scripts/gerar_capa.py      # Imagem de compartilhamento e ícone
-├── scripts/preparar_publicacao.py  # Monta a pasta que vai ao ar
-├── tests/                     # Testes do app, dos dados, do site e da planilha
-├── style.css                  # Estilização visual da interface
-├── .streamlit/config.toml     # Paletas dos temas claro e escuro
-├── .streamlit/secrets.toml.example  # Modelo das credenciais da planilha
-├── requirements.txt           # Bibliotecas do app (versões fixas)
-├── requirements-dev.txt       # Bibliotecas para rodar os testes
-└── requirements-coleta.txt    # Bibliotecas do robô de coleta
-```
+## Dados
 
-## 📊 Fontes dos Dados
-- **Cobertura de árvores (mapa e status):** [ESA WorldCover](https://esa-worldcover.org/) 10 m, ano 2021. É a parte da área de cada bairro classificada como árvores.
-- **Evolução da vegetação (2017 em diante):** [MapBiomas](https://brasil.mapbiomas.org/), coleção de 10 m. Inclui árvores, campos, áreas úmidas, silvicultura e pastagens.
-- **Contornos dos bairros:** IPPUC, a partir do repositório [geo-curitiba](https://github.com/gustavokira/geo-curitiba). Os contornos foram simplificados para deixar o app mais leve (diferença de área menor que 0,05%).
-- **Status:** segue a regra 3-30-300 (Konijnendijk, 2023), que recomenda pelo menos 30% de copa de árvores por bairro.
+| Informação | Fonte | Período |
+|---|---|---|
+| Cobertura de árvores | [ESA WorldCover](https://esa-worldcover.org/), resolução de 10 m | 2021 |
+| Evolução da vegetação | [MapBiomas](https://brasil.mapbiomas.org/), coleção de 10 m | 2017 a 2025 |
+| Contornos dos bairros | IPPUC, via [geo-curitiba](https://github.com/gustavokira/geo-curitiba) | |
 
-O arquivo `src/Dados-Bairros/fontes.json` guarda a fonte, as classes usadas e a data de cada cálculo.
+Um bairro é classificado como crítico abaixo de 15% de cobertura, em alerta entre 15% e 30% e bom a partir de 30%. A meta vem da regra 3-30-300 (Konijnendijk, 2023).
 
-### 🤖 Atualização automática dos dados
+Os números têm limites. Cada ponto da imagem cobre 10 m por 10 m, então árvores pequenas e isoladas podem não aparecer, e plantios ou cortes posteriores a 2021 não entram na cobertura. As duas fontes também medem coisas diferentes: o MapBiomas inclui campos, áreas úmidas, silvicultura e pastagens, e serve para acompanhar a tendência, não para comparar com o WorldCover.
 
-O workflow `Atualizar dados de vegetação` roda no dia 3 de cada mês e confere se o MapBiomas publicou um ano novo. Se publicou:
+As classes usadas e a data de cada cálculo estão em `src/Dados-Bairros/fontes.json`.
 
-1. calcula a vegetação dos 75 bairros com `scripts/coletar_cobertura.py`;
-2. confere os números (75 bairros, valores entre 0% e 100%, média plausível e nenhum salto absurdo de um ano para o outro);
-3. roda os testes;
-4. abre um pull request com os dados novos e um resumo do que mudou.
+### Atualização
 
-Nada vai para o ar sem alguém revisar e fazer o merge.
+No dia 3 de cada mês, um workflow verifica se o MapBiomas publicou um ano novo. Quando há, ele calcula a vegetação dos bairros naquele ano, valida os resultados, roda os testes e abre um pull request para revisão.
 
-Se o MapBiomas estiver com o download fechado, como desde novembro de 2026, a execução termina com um aviso amarelo e tenta de novo no mês seguinte. Ela só falha quando um ano novo já deveria ter saído e não foi encontrado: aí é hora de conferir se os arquivos mudaram de endereço.
+O download dos mapas do MapBiomas está suspenso, e a coleta não encontra os arquivos desde novembro de 2026. Enquanto isso durar, a execução termina com um aviso e os dados atuais são mantidos.
 
-Para rodar na mão: aba **Actions > Atualizar dados de vegetação > Run workflow**, ou no computador:
+Para refazer os cálculos manualmente:
 
-```Bash
+```bash
 pip install -r requirements-coleta.txt
-python scripts/coletar_cobertura.py              # anos novos do MapBiomas
-python scripts/coletar_cobertura.py --worldcover # recalcula a cobertura de árvores
+python scripts/coletar_cobertura.py                # anos novos do MapBiomas
+python scripts/coletar_cobertura.py --worldcover   # inclui a cobertura de árvores
+python scripts/gerar_site.py                       # atualiza site/dados.json
 ```
 
-#### Desenvolvido por Kauan para a Atividade Extensionista Final.
+## Publicação
+
+O site fica no GitHub Pages. O merge na `main` não publica sozinho: é preciso executar o workflow **Publicar site** na aba Actions.
+
+Para hospedar em outro lugar, o comando abaixo monta a pasta pronta para envio, já com o endereço definitivo nas páginas:
+
+```bash
+python scripts/preparar_publicacao.py https://endereco-do-site/ pasta-de-saida
+```
+
+## Estrutura
+
+```
+site/            Site publicado
+scripts/         Coleta dos dados, geração dos arquivos do site e publicação
+src/             Dados dos bairros e módulos usados pelo app em Streamlit
+planilha/        Apps Script que recebe as sugestões
+tests/           Testes automatizados
+docs/            Guias de configuração
+app.py, paginas/ Primeira versão, em Streamlit
+```
+
+Documentação complementar:
+
+- [Configurar o formulário de sugestões](docs/formulario.md)
+- [Executar a primeira versão, em Streamlit](docs/streamlit.md)
+- [Decisões de design do site](site/DESIGN.md)
+
+## Autor
+
+Desenvolvido por [Kauan Vieira](https://github.com/Kauan-Vieira) como atividade extensionista.
